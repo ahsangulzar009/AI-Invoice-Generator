@@ -1,0 +1,122 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "./client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+model User{
+  id Int @id @default(autoincrement())
+  name String
+  email String @unique
+  password String
+
+  invoices Invoice[]
+  businessProfile BusinessProfile?
+
+  createdAt DateTime @default(now())
+  updateAt DateTime @updatedAt()
+
+  @@index([email])
+}
+
+enum InvoiceStatus {
+  DRAFT
+  UNPAID
+  PAID
+  OVERDUE
+}
+
+model Invoice{
+  id            Int           @id @default(autoincrement())
+
+  userId        Int
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  invoiceNumber  String
+  issueDate      DateTime
+  dueDate        DateTime?
+
+  fromBusinessName   String
+  fromEmail          String
+  fromAddress        String?
+  fromPhone          String?
+  fromTaxId          String?
+
+  clientName    String 
+  clientEmail   String? 
+  clientAddress String?
+  clientPhone   String? 
+
+  currency String @default("USD")
+  status        InvoiceStatus @default(DRAFT)
+
+  logoDataUrl      String? @db.Text
+  stampDataUrl     String? @db.Text
+  signatureDataUrl String? @db.Text
+
+  signatureName  String @default("")
+  signatureTitle String @default("")
+
+  taxPercent Decimal @default(0) @db.Decimal(5, 2)
+  subtotal   Decimal @default(0) @db.Decimal(12, 2)
+  tax        Decimal @default(0) @db.Decimal(12, 2)
+  total      Decimal @default(0) @db.Decimal(12, 2)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+   items         InvoiceItem[]
+
+  @@unique([userId, invoiceNumber])
+  @@index([userId])
+
+}
+
+
+model InvoiceItem {
+  id          Int     @id @default(autoincrement())
+
+  invoiceId   Int
+  invoice     Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  description String
+  qty         Int     @default(1)
+  unitPrice   Decimal @default(0) @db.Decimal(12, 2)
+
+  @@index([invoiceId])
+}
+
+model BusinessProfile{
+  id     Int  @id @default(autoincrement())
+
+  userId Int  @unique
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  businessName String
+  email        String?
+  address      String?
+  phone        String?
+  taxId        String?
+
+  logoUrl      String?
+  stampUrl     String?
+  signatureUrl String?
+
+  signatureName  String?
+  signatureTitle String?
+
+  defaultTaxPercent Decimal @default(0) @db.Decimal(5, 2)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+}
