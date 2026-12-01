@@ -2,14 +2,12 @@ import { ApiResponse } from "@/ApiRespnse";
 import { idParser } from "@/lib/idParser";
 import { prisma } from "@/lib/prisma";
 import jwt from "jsonwebtoken";
-import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 
 
 export async function GET(req: NextRequest) {
   try {
-    const cookieStore = await cookies()
-    const token = cookieStore.get('accessToken')?.value
+    const token = req.cookies.get('accessToken')?.value
 
     if (!token) {
       return NextResponse.json<CurrentUserResponse>(

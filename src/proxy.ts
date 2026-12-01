@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import jwt from "jsonwebtoken";
 
 
-const AUTH_ROUTES = ['/login', '/signup']   // sirf logged-out users ke liye
+const AUTH_ROUTES = ['/login', '/signup']
 const OPEN_ROUTES = ['/']  
 
 
