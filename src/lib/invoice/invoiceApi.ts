@@ -10,15 +10,15 @@ export class InvoiceApi {
     this.BaseUrl = baseUrl
   }
 
-  signIn({ data }: { data: SignInSchema }) {
-    return signIn(data)
+  signIn({ email, password }: { email: string, password: string }) {
+    return signIn({ email, password })
   }
 
   signUp({ name, email, password }: { name: string, email: string, password: string }) {
     return signUp({ name, email, password })
   }
 
-  getCurrentUser({signal}:{signal: AbortSignal}){
+  getCurrentUser({ signal }: { signal: AbortSignal }) {
     return getCurrentUser(this.BaseUrl, signal)
   }
 
