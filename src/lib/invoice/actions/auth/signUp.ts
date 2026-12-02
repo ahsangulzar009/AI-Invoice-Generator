@@ -7,7 +7,7 @@ import { signupSchema, SignUpSchema } from '@/validators/auth.validator';
 import { prisma } from '@/lib/prisma';
 import { ApiResponse } from '@/ApiRespnse';
 
-export async function signUp(body: SignUpSchema): Promise<SignUpUserResponse> {
+export async function signUpAction(body: SignUpSchema): Promise<SignUpResponse> {
   try {
     const result = signupSchema.safeParse(body)
 
@@ -62,6 +62,6 @@ export async function signUp(body: SignUpSchema): Promise<SignUpUserResponse> {
   }
 }
 
-export type SignUpUserResponse = ApiResponse<{
+export type SignUpResponse = ApiResponse<{
   message: string
 }>

@@ -19,6 +19,7 @@
     "dotenv": "^18.0.10",
     "hashids": "^2.3.0",
     "jsonwebtoken": "^9.0.3",
+    "lucide-react": "^1.86.0",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",

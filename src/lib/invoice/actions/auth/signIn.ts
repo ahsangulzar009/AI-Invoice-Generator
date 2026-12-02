@@ -1,3 +1,5 @@
+'use server'
+
 import { signinSchema, SignInSchema } from "@/validators/auth.validator";
 import { cookies } from "next/headers";
 import jwt from 'jsonwebtoken'
@@ -6,7 +8,7 @@ import bcrypt from "bcryptjs";
 import { ApiResponse } from "@/ApiRespnse";
 
 
-async function signIn(body: SignInSchema) {
+export async function signInAction(body: SignInSchema): Promise<SignInResponse> {
   try {
     const result = signinSchema.safeParse(body)
 
@@ -63,6 +65,6 @@ async function signIn(body: SignInSchema) {
   }
 }
 
-export type SignUpUserResponse = ApiResponse<{
+export type SignInResponse = ApiResponse<{
   message: string
 }>
