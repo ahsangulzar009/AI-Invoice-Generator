@@ -20,7 +20,6 @@ export const getCurrentUser = async (
 
     const res = await response.json() as CurrentUserResponse
     if (!response.ok) return { success: false, message: "Network error" }
-    console.log("res", res)
 
     return { data: res, status: response.status }
   } catch (error) {

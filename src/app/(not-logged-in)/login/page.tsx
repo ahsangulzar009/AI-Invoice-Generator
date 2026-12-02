@@ -1,10 +1,113 @@
-import React from 'react'
+'use client'
 
-const page = () => {
-  
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { toast } from 'sonner'
+import { useRouter } from 'next/navigation'
+import Link from 'next/link'
+
+import { invoiceApi } from '@/lib/invoiceApiCall'
+
+import { Button } from '@/components/ui/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { signinSchema, SignInSchema } from '@/validators/auth.validator'
+
+export default function SignInForm() {
+  const router = useRouter()
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<SignInSchema>({
+    resolver: zodResolver(signinSchema),
+    defaultValues: {
+      email: '',
+      password: '',
+    },
+    mode: 'onTouched',
+  })
+
+  async function onSubmit(values: SignInSchema) {
+    const toastId = toast.loading('Logging in...')
+
+    const { data } = await invoiceApi.signIn(values)
+
+    if (data?.success) {
+      toast.success(data.message, { id: toastId })
+      router.replace('/dashboard')
+    } else {
+      toast.error(data?.message ?? 'Something went wrong', { id: toastId })
+    }
+  }
+
   return (
-    <div>page</div>
+    <div className="flex min-h-screen items-center justify-center p-4">
+      <Card className="w-full max-w-sm">
+        <CardHeader>
+          <CardTitle>Welcome back</CardTitle>
+          <CardDescription>Enter your credentials to sign in</CardDescription>
+        </CardHeader>
+
+        <form onSubmit={handleSubmit(onSubmit)} noValidate>
+          <CardContent className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="abc@example.com"
+                {...register('email')}
+              />
+              {errors.email && (
+                <p className="text-sm text-red-500">{errors.email.message}</p>
+              )}
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                placeholder="••••••••"
+                {...register('password')}
+              />
+              {errors.password && (
+                <p className="text-sm text-red-500">{errors.password.message}</p>
+              )}
+            </div>
+          </CardContent>
+
+          <CardFooter className="mt-4 flex flex-col gap-3">
+            <Button
+              type="submit"
+              className="h-10 w-full cursor-pointer"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? 'Signing in...' : 'Sign In'}
+            </Button>
+
+            <p className="text-center text-sm text-muted-foreground">
+              Don&apos;t have an account?{' '}
+              <Link href="/signup" className="font-medium underline">
+                Sign Up
+              </Link>
+            </p>
+
+            <p className="text-center text-xs text-muted-foreground">
+              Powered by <span className="font-semibold">InvoiceFlow</span>
+            </p>
+          </CardFooter>
+        </form>
+      </Card>
+    </div>
   )
 }
-
-export default page

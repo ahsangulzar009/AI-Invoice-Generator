@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
-import { Inter, Montserrat } from "next/font/google";
+import { Inter, Montserrat, Geist } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/hooks/AuthProvider";
+import { cn } from "@/lib/utils";
+import { Toaster } from "sonner";
+
+const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
 
 const inter = Inter({ subsets: ["latin"], variable: '--font-inter' });
 
@@ -23,8 +27,19 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en">
+    <html lang="en" className={cn("font-sans", geist.variable)}>
       <body className={`${inter.variable} ${montserrat.variable} font-sans`}>
+        <Toaster
+          position="top-center"
+          toastOptions={{
+            classNames: {
+              toast:"!w-[290px]",
+              title: "!font-semibold !text-[16px]",
+              success: '!text-primary',
+              loading: '!text-primary',
+            }
+          }}
+        />
         <AuthProvider>
           {children}
         </AuthProvider>

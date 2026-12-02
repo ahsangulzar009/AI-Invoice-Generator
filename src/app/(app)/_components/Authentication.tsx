@@ -17,7 +17,7 @@ const Authentication = ({ children }: { children: React.ReactNode }) => {
   if (loading || !user) {
     return (
       <div className="flex min-h-[80vh] items-center justify-center">
-        <Loader className="size-12 text-green-600"/>
+        <Loader className="size-12 animate-spin text-green-600"/>
       </div>
     );
   }

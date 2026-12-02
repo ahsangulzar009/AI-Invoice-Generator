@@ -1,42 +1,123 @@
 'use client'
 
-import { invoiceApi } from '@/lib/invoiceApiCall';
-import { useState } from 'react';
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import { toast } from 'sonner'
 
-export default function SignUpButton() {
-  const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<string | null>(null);
+import { invoiceApi } from '@/lib/invoiceApiCall'
 
-  async function handleClick() {
-    setLoading(true);
-    setResult(null);
+import { Button } from '@/components/ui/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { signupSchema, SignUpSchema } from '@/validators/auth.validator';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
-    const { data } = await invoiceApi.signUp({
-      name: "John Doe",
-      email: "abc@example.com",
-      password: "password123",
-    });
 
-    setLoading(false);
+export default function SignUpForm() {
+  const router = useRouter()
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<SignUpSchema>({
+    resolver: zodResolver(signupSchema),
+    defaultValues: {
+      name: '',
+      email: '',
+      password: '',
+    },
+    mode: "onTouched"
+  })
+
+  async function onSubmit(values: SignUpSchema) {
+    const toastId = toast.loading('Logging in...')
+    const { data } = await invoiceApi.signUp(values)
 
     if (data?.success) {
-      setResult("✅ Signup successful!");
+      toast.success(data.message, { id: toastId })
+      router.replace("/dashboard")
     } else {
-      setResult(`❌ ${data?.message}`);
+      toast.error(data?.message ?? 'Something went wrong', { id: toastId })
     }
   }
 
   return (
-    <div className="flex flex-col items-start gap-3 p-4">
-      <button
-        onClick={handleClick}
-        disabled={loading}
-        className="rounded bg-green-600 px-4 py-2 text-white disabled:opacity-50"
-      >
-        {loading ? "Signing up..." : "Sign Up (static)"}
-      </button>
+    <div className="flex min-h-screen items-center justify-center p-4">
+      <Card className="w-full max-w-sm">
+        <CardHeader>
+          <CardTitle>Create an account</CardTitle>
+          <CardDescription>Enter your details to sign up</CardDescription>
+        </CardHeader>
 
-      {result && <p className="text-sm">{result}</p>}
+        <form onSubmit={handleSubmit(onSubmit)} noValidate>
+          <CardContent className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="name">Name</Label>
+              <Input id="name" placeholder="John Doe" {...register('name')} />
+              {errors.name && (
+                <p className="text-sm text-red-500">{errors.name.message}</p>
+              )}
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="abc@example.com"
+                {...register('email')}
+              />
+              {errors.email && (
+                <p className="text-sm text-red-500">{errors.email.message}</p>
+              )}
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                placeholder="••••••••"
+                {...register('password')}
+              />
+              {errors.password && (
+                <p className="text-sm text-red-500">{errors.password.message}</p>
+              )}
+            </div>
+          </CardContent>
+
+          <CardFooter className="mt-4 flex flex-col gap-3">
+            <Button
+              type="submit"
+              className="h-10 w-full cursor-pointer"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? 'Signing up...' : 'Sign Up'}
+            </Button>
+
+            <p className="text-center text-sm text-muted-foreground">
+              Already have an account?{' '}
+              <Link href="/login" className="font-medium underline">
+                Sign Up
+              </Link>
+            </p>
+
+            <p className="text-center text-xs text-muted-foreground">
+              Powered by <span className="font-semibold">InvoiceFlow</span>
+            </p>
+          </CardFooter>
+        </form>
+      </Card>
     </div>
-  );
+  )
 }

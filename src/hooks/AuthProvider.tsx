@@ -1,6 +1,7 @@
 'use client'
 
 import { invoiceApi } from "@/lib/invoiceApiCall";
+import { usePathname } from "next/navigation";
 import React, { createContext, useContext, useEffect, useState } from "react";
 
 type User = { id: string; email: string; name: string };
@@ -20,6 +21,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined)
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
+  const pathname = usePathname()
 
   useEffect(() => {
     const controller = new AbortController();
@@ -41,7 +43,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     return () => controller.abort()
 
-  }, [])
+  }, [pathname])
 
 
   async function logout() {
