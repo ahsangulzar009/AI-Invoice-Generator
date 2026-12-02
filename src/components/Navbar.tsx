@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowRight, LayoutDashboard, LogOut, Menu, X } from 'lucide-react'
+import { ArrowRight, LayoutDashboard, Loader, LogOut, Menu, X } from 'lucide-react'
 
 import { useAuth } from '@/hooks/AuthProvider'
 
@@ -70,62 +70,64 @@ const Navbar = () => {
             )}
 
             {/* Logged in: avatar dropdown */}
-            {!loading && isSignedIn && user && (
-              <div className="flex items-center gap-3">
-                {/* Desktop: name + email avatar ke left mein */}
-                <div className="hidden text-right md:block">
-                  <p className="text-sm font-medium leading-tight text-gray-900">{user.name}</p>
-                  <p className="max-w-48 truncate text-xs text-muted-foreground">{user.email}</p>
-                </div>
+            {loading ?
+              <Loader className="text-primary animate-spin size-8"/> : (
+                isSignedIn && user && (
+                  <div className="flex items-center gap-3">
+                    <div className="hidden text-right md:block">
+                      <p className="text-sm font-medium leading-tight text-gray-900">{user.name}</p>
+                      <p className="max-w-48 truncate text-xs text-muted-foreground">{user.email}</p>
+                    </div>
 
-                <DropdownMenu>
-                  <DropdownMenuTrigger
-                    render={
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label="User menu"
-                        className="size-10 cursor-pointer rounded-full p-0 hover:bg-transparent"
-                      />
-                    }
-                  >
-                    <Avatar className="size-10">
-                      <AvatarFallback className="bg-primary font-semibold text-white">
-                        {initial}
-                      </AvatarFallback>
-                    </Avatar>
-                  </DropdownMenuTrigger>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger
+                        render={
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label="User menu"
+                            className="size-10 cursor-pointer rounded-full p-0 hover:bg-transparent"
+                          />
+                        }
+                      >
+                        <Avatar className="size-10">
+                          <AvatarFallback className="bg-primary font-semibold text-white">
+                            {initial}
+                          </AvatarFallback>
+                        </Avatar>
+                      </DropdownMenuTrigger>
 
-                  <DropdownMenuContent align="end" className="w-56">
-                    {/* Mobile par name/email dropdown ke andar dikhao, desktop par nahi (kyunke bahar already hai) */}
-                    <DropdownMenuGroup className="md:hidden">
-                      <DropdownMenuLabel className="font-normal">
-                        <p className="text-sm font-medium">{user.name}</p>
-                        <p className="truncate text-xs text-muted-foreground">{user.email}</p>
-                      </DropdownMenuLabel>
-                    </DropdownMenuGroup>
+                      <DropdownMenuContent align="end" className="w-56">
+                        <DropdownMenuGroup className="md:hidden">
+                          <DropdownMenuLabel className="font-normal">
+                            <p className="text-sm font-medium">{user.name}</p>
+                            <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+                          </DropdownMenuLabel>
+                        </DropdownMenuGroup>
 
-                    <DropdownMenuSeparator className="md:hidden" />
+                        <DropdownMenuSeparator className="md:hidden" />
 
-                    <DropdownMenuItem
-                      render={<Link href="/dashboard" />}
-                      className="cursor-pointer pb-2.5 pt-1.5"
-                    >
-                      <LayoutDashboard className="size-4" />
-                      Dashboard
-                    </DropdownMenuItem>
+                        <DropdownMenuItem
+                          render={<Link href="/dashboard" />}
+                          className="cursor-pointer pb-2.5 pt-1.5"
+                        >
+                          <LayoutDashboard className="size-4" />
+                          Dashboard
+                        </DropdownMenuItem>
 
-                    <DropdownMenuItem
-                      onClick={handleLogout}
-                      className="cursor-pointer pb-2.5 pt-1.5 border-t mt-1.5 text-red-600 focus:text-red-600"
-                    >
-                      <LogOut className="size-4" />
-                      Logout
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            )}
+                        <DropdownMenuItem
+                          onClick={handleLogout}
+                          className="cursor-pointer pb-2.5 pt-1.5 border-t mt-1.5 text-red-600 focus:text-red-600"
+                        >
+                          <LogOut className="size-4" />
+                          Logout
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                )
+
+              )}
             {/* Mobile toggle button: logged out user */}
             {!loading && !isSignedIn && (
               <Button
