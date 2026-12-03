@@ -6,22 +6,13 @@ import jwt from 'jsonwebtoken'
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { ApiResponse } from "@/ApiRespnse";
+import { apiValidator } from "@/lib/middleware/apiValidator";
 
 
 export async function signInAction(body: SignInSchema): Promise<SignInResponse> {
   try {
-    const result = signinSchema.safeParse(body)
-
-    if (!result.success) {
-      return {
-        success: false,
-        message: 'Invalid request data',
-        userErrors: result.error.issues.map((err) => ({
-          path: err.path,
-          message: err.message
-        }))
-      }
-    }
+    const result = await apiValidator(body, signinSchema)
+    if (!result.success) return result
 
     const { email, password } = result.data
 

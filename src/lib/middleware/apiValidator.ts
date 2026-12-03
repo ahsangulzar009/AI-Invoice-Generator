@@ -1,13 +1,13 @@
 
 
-import { NextRequest, NextResponse } from 'next/server'
+
+import { ApiResponse } from '@/ApiRespnse';
 import { ZodType, z } from 'zod'
 
-export async function apiValidator(
-  req: NextRequest,
-  schema: ZodType
-): Promise<NextResponse | z.infer<ZodType>> {
-  const body = await req.json()
+export async function apiValidator<T extends ZodType>(
+  body: unknown,
+  schema: T
+): Promise<ApiResponse<{ data: z.infer<T> }>> {
   const result = schema.safeParse(body)
 
   if (!result.success) {
@@ -16,15 +16,12 @@ export async function apiValidator(
       message: err.message
     }))
 
-    return NextResponse.json(
-      {
-        success: false,
-        message: "Invalid request data",
-        userErrors: errors
-      },
-      { status: 422 }
-    )
+    return {
+      success: false,
+      message: "Invalid request data",
+      userErrors: errors
+    }
   }
 
-  return result.data
+   return { success: true, data: result.data }
 }

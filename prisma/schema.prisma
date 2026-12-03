@@ -23,7 +23,7 @@ model User{
   businessProfile BusinessProfile?
 
   createdAt DateTime @default(now())
-  updateAt DateTime @updatedAt()
+  updateAt DateTime @updatedAt
 
   @@index([email])
 }

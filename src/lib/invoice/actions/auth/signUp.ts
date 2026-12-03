@@ -6,21 +6,12 @@ import jwt from 'jsonwebtoken'
 import { signupSchema, SignUpSchema } from '@/validators/auth.validator';
 import { prisma } from '@/lib/prisma';
 import { ApiResponse } from '@/ApiRespnse';
+import { apiValidator } from '@/lib/middleware/apiValidator';
 
 export async function signUpAction(body: SignUpSchema): Promise<SignUpResponse> {
   try {
-    const result = signupSchema.safeParse(body)
-
-    if (!result.success) {
-      return {
-        success: false,
-        message: 'Invalid request data',
-        userErrors: result.error.issues.map((err) => ({
-          path: err.path,
-          message: err.message
-        }))
-      }
-    }
+    const result = await apiValidator(body, signupSchema)
+    if (!result.success) return result
 
     const { name, email, password } = result.data
 
