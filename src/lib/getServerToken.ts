@@ -1,21 +1,36 @@
 import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { idParser } from "./idParser";
-import { redirect } from "next/navigation";
+import { prisma } from "./prisma";
 
+type TokenPayload = {
+  userId: string; // encoded id
+  name: string;
+  email: string;
+};
 
-export async function getServerToken() {
+export const getServerToken = cache(async () => {
   try {
-    const secret = process.env.JWT_SECRET
-    if (!secret) throw new Error('JWT_SECRET is not set')
+    const secret = process.env.JWT_SECRET;
+    if (!secret) throw new Error("JWT_SECRET is not set");
 
-    const token = (await cookies()).get('accessToken')?.value
-    if (!token) return null
+    const token = (await cookies()).get("accessToken")?.value;
+    if (!token) return null;
 
-    const data = jwt.verify(token, secret) as {userId: string; name:string; email:string}
-    return {...data, userId: idParser.decode(data.userId)}
+    const payload = jwt.verify(token, secret) as TokenPayload;
 
+    const userId = idParser.decode(payload.userId);
+    if (!userId) return null;
+
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, name: true, email: true },
+    });
+    if (!user) return null;
+
+    return { userId: user.id, name: user.name, email: user.email };
   } catch {
-    return null
+    return null;
   }
-}
+});

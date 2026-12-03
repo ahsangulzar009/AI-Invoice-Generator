@@ -4,7 +4,7 @@ import { ApiResponse } from "@/ApiRespnse";
 import { getServerToken } from "@/lib/getServerToken";
 import { apiValidator } from "@/lib/middleware/apiValidator";
 import { prisma } from "@/lib/prisma";
-import { saveUpload } from "@/lib/saveUpload";
+import { saveUpload } from "@/lib/fileHandle";
 import { createBusinessProfileSchema, CreateBusinessProfileSchema } from "@/validators/businessProfile.validator";
 
 

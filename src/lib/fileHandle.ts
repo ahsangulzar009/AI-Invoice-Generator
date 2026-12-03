@@ -1,5 +1,5 @@
 
-import { mkdir, writeFile } from 'fs/promises'
+import { mkdir, writeFile, unlink } from 'fs/promises'
 import path from 'path'
 import crypto from 'crypto'
 
@@ -33,4 +33,25 @@ export async function saveUpload(file: File) {
   );
 
   return `/uploads/${filename}`;
+}
+
+
+
+export async function deleteUpload(url: string | null) {
+  if (!url) return;
+
+  const filename = path.basename(url);
+
+  const filePath = path.join(
+    process.cwd(),
+    "public",
+    "uploads",
+    filename
+  );
+
+  await unlink(filePath).catch((error: NodeJS.ErrnoException) => {
+    if (error.code !== "ENOENT") {
+      throw error;
+    }
+  });
 }
