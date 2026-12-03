@@ -37,6 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               title: "!font-semibold !text-[16px]",
               success: '!text-primary',
               loading: '!text-primary',
+              error: '!text-red-500'
             }
           }}
         />

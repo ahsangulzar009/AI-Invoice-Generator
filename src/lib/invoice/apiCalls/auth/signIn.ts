@@ -9,6 +9,6 @@ export const signIn = async (
     const res = (await signInAction(data)) as SignInResponse;
     return { data: res };
   } catch (error) {
-    return { success: false, message: "Error occurred while signing in" }
+    return { success: false, message: "Error occurred while logging out" }
   }
 }

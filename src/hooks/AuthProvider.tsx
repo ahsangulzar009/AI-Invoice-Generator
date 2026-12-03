@@ -1,16 +1,17 @@
 'use client'
 
 import { invoiceApi } from "@/lib/invoiceApiCall";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import React, { createContext, useContext, useEffect, useState } from "react";
 
 type User = { id: string; email: string; name: string };
+type LogoutResult = { success: boolean; message: string };
 
 
 type AuthContextType = {
   user: User | null;
   loading: boolean;
-  logout: () => Promise<void>
+  logout: () => Promise<LogoutResult>
 }
 
 
@@ -22,6 +23,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
   const pathname = usePathname()
+  const router = useRouter()
 
   useEffect(() => {
     const controller = new AbortController();
@@ -46,8 +48,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [pathname])
 
 
-  async function logout() {
-    setUser(null);
+  async function logout(): Promise<LogoutResult> {
+    try {
+      const { data } = await invoiceApi.logout();
+
+      setUser(null);
+      setLoading(false);
+
+      router.push("/signin");
+      router.refresh();
+
+      return { success: data?.success!, message: data?.message! };
+    } catch {
+
+      setUser(null);
+      return { success: false, message: "Logout failed" };
+    }
   }
 
   return (

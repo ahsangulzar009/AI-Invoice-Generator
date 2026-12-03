@@ -1,7 +1,8 @@
 import { SignInSchema, SignUpSchema } from "@/validators/auth.validator";
-import { signIn } from "./apiCalls/auth/signIn";
-import { signUp } from "./apiCalls/auth/signUp";
-import { getCurrentUser } from "./apiCalls/auth/getCurrentUser";
+import { signIn as signInFunc } from "./apiCalls/auth/signIn";
+import { signUp as signUpFunc } from "./apiCalls/auth/signUp";
+import { getCurrentUser as getCurrentUserFunc } from "./apiCalls/auth/getCurrentUser";
+import { logout as logoutFunc } from "./apiCalls/auth/logout";
 
 export class InvoiceApi {
   private readonly BaseUrl: string
@@ -10,16 +11,20 @@ export class InvoiceApi {
     this.BaseUrl = baseUrl
   }
 
-  signIn({ email, password }: { email: string, password: string }) {
-    return signIn({ email, password })
+  signIn({ email, password }: SignInSchema) {
+    return signInFunc({ email, password })
   }
 
-  signUp({ name, email, password }: { name: string, email: string, password: string }) {
-    return signUp({ name, email, password })
+  signUp({ name, email, password }: SignUpSchema) {
+    return signUpFunc({ name, email, password })
   }
 
   getCurrentUser({ signal }: { signal: AbortSignal }) {
-    return getCurrentUser(this.BaseUrl, signal)
+    return getCurrentUserFunc(this.BaseUrl, signal)
+  }
+
+  logout() {
+    return logoutFunc()
   }
 
 

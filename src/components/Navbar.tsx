@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowRight, LayoutDashboard, Loader, LogOut, Menu, X } from 'lucide-react'
+import { ArrowRight, LayoutDashboard, Loader, LogOut, Menu, User, X } from 'lucide-react'
 
 import { useAuth } from '@/hooks/AuthProvider'
 
@@ -18,6 +18,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { toast } from 'sonner';
 
 const Navbar = () => {
   const [open, setOpen] = useState(false)
@@ -27,8 +28,9 @@ const Navbar = () => {
   const router = useRouter()
 
   async function handleLogout() {
-    await logout()
-    router.replace('/login')
+    const res = await logout()
+    if (!res.success) toast.error(res.message)
+    toast.success(res.message)
   }
 
 
@@ -71,7 +73,7 @@ const Navbar = () => {
 
             {/* Logged in: avatar dropdown */}
             {loading ?
-              <Loader className="text-primary animate-spin size-8"/> : (
+              <Loader className="text-primary animate-spin size-8" /> : (
                 isSignedIn && user && (
                   <div className="flex items-center gap-3">
                     <div className="hidden text-right md:block">
@@ -106,6 +108,14 @@ const Navbar = () => {
                         </DropdownMenuGroup>
 
                         <DropdownMenuSeparator className="md:hidden" />
+
+                        <DropdownMenuItem
+                          render={<Link href="/business-profile" />}
+                          className="cursor-pointer pb-2.5 pt-1.5"
+                        >
+                          <User className="size-4" />
+                          Business Profile
+                        </DropdownMenuItem>
 
                         <DropdownMenuItem
                           render={<Link href="/dashboard" />}
