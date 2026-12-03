@@ -4,6 +4,7 @@ import "./globals.css";
 import { AuthProvider } from "@/hooks/AuthProvider";
 import { cn } from "@/lib/utils";
 import { Toaster } from "sonner";
+import Navbar from "@/components/Navbar";
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
 
@@ -33,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           position="top-center"
           toastOptions={{
             classNames: {
-              toast:"!w-[290px]",
+              toast: "!w-[290px]",
               title: "!font-semibold !text-[16px]",
               success: '!text-primary',
               loading: '!text-primary',
@@ -42,7 +43,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           }}
         />
         <AuthProvider>
-          {children}
+          <Navbar />
+          <main className="pt-16">
+            {children}
+          </main>
         </AuthProvider>
       </body>
     </html>

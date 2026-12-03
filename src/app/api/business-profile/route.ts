@@ -8,7 +8,12 @@ import { NextRequest, NextResponse } from "next/server";
 export async function GET(req: NextRequest) {
   try {
     const currentUser = await getServerToken()
-    if (!currentUser || currentUser.userId === null) return { success: false, message: 'Authentication required' }
+    if (!currentUser || currentUser.userId === null) {
+      return NextResponse.json<GetBusinessProfileResponse>(
+        { success: false, message: 'Unauthurized' },
+        { status: 401 }
+      )
+    }
 
     const businessProfile = await prisma.businessProfile.findUnique({
       where: { userId: currentUser.userId },
@@ -70,5 +75,5 @@ export type GetBusinessProfileResponse = ApiResponse<{
     signatureName: string | null;
     signatureTitle: string | null;
     defaultTaxPercent: string
-  }
+  } 
 }>;

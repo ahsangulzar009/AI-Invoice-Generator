@@ -1,3 +1,5 @@
+'use server'
+
 import { ApiResponse } from "@/ApiRespnse";
 import { getServerToken } from "@/lib/getServerToken";
 import { apiValidator } from "@/lib/middleware/apiValidator";

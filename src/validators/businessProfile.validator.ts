@@ -30,5 +30,7 @@ export const createBusinessProfileSchema = z.object({
 
 export const updateBusinessProfileSchema = createBusinessProfileSchema.partial()
 
-export type CreateBusinessProfileSchema = z.infer<typeof createBusinessProfileSchema>
-export type UpdateBusinessProfileSchema = z.infer<typeof updateBusinessProfileSchema>
+export type CreateBusinessProfileSchemaInput = z.input<typeof createBusinessProfileSchema>
+export type CreateBusinessProfileSchema = z.output<typeof createBusinessProfileSchema>
+export type UpdateBusinessProfileSchemaInput = z.input<typeof updateBusinessProfileSchema>
+export type UpdateBusinessProfileSchema = z.output<typeof updateBusinessProfileSchema>

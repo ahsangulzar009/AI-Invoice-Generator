@@ -38,8 +38,8 @@ export class InvoiceApi {
     return updateBusinessProfileFunc(data)
   }
 
-  getBusinessProfile(){
-    return getBusinessProfileFunc(this.BaseUrl)
+  getBusinessProfile({accessToken}:{accessToken: string}){
+    return getBusinessProfileFunc(this.BaseUrl, accessToken)
   }
 
 }

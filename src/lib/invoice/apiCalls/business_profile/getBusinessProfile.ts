@@ -6,6 +6,7 @@ import { INVOICE_API_ROUTES } from "../../apiRoutes";
 
 export const getBusinessProfile = async (
   baseUrl: string,
+  accessToken: string
 ) => {
   try {
     const response = await fetch(
@@ -14,12 +15,16 @@ export const getBusinessProfile = async (
         method: "GET",
         credentials: "include",
         cache: "no-store",
-        headers: { "Content-Type": "application/json" }
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: `accessToken=${accessToken}`,
+        }
       }
     )
 
     const res = await response.json() as GetBusinessProfileResponse
-    if (!response.ok) return { success: false, message: "Network error" }
+
+    if (!response.ok) console.log(res);
 
     return { data: res, status: response.status }
   } catch (error) {

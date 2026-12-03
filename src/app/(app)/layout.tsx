@@ -6,11 +6,11 @@ import { Suspense } from "react";
 export default function InvoiceLayout({ children }: { children: React.ReactNode }) {
   return (
 
-      <Authentication>
-        <Suspense fallback={<Loader />}>
-          {children}
-        </Suspense>
-      </Authentication>
+    <Authentication>
+      <Suspense fallback={<Loader />}>
+        {children}
+      </Suspense>
+    </Authentication>
 
   )
 }

@@ -59,14 +59,14 @@ const Navbar = () => {
                 href={"/invoice/create"}
                 className="flex gap-1.5 hover:text-primary hover:underline items-center justify-center"
               >
-                <PlusCircle className="size-4" />
+                <PlusCircle className="size-4 text-primary hover:text-primary-hover" />
                 Create Invoice
               </Link>
               <Link
                 href={"/invoice"}
                 className="flex gap-1.5 hover:text-primary hover:underline items-center justify-center"
               >
-                <FileText className="size-4" />
+                <FileText className="size-4 text-primary hover:text-primary-hover" />
                 Invoices
               </Link>
             </div>
@@ -139,7 +139,7 @@ const Navbar = () => {
                         render={<Link href="/business-profile" />}
                         className="cursor-pointer pb-2.5 pt-1.5"
                       >
-                        <User className="size-4" />
+                        <User className="size-4 text-primary hover:text-primary-hover" />
                         Business Profile
                       </DropdownMenuItem>
 
@@ -147,7 +147,7 @@ const Navbar = () => {
                         render={<Link href="/dashboard" />}
                         className="cursor-pointer pb-2.5 pt-1.5"
                       >
-                        <LayoutDashboard className="size-4" />
+                        <LayoutDashboard className="size-4 text-primary hover:text-primary-hover" />
                         Dashboard
                       </DropdownMenuItem>
 
@@ -156,7 +156,7 @@ const Navbar = () => {
                           render={<Link href="/invoice/create" />}
                           className="cursor-pointer pb-2.5 pt-1.5"
                         >
-                          <PlusCircle className="size-4" />
+                          <PlusCircle className="size-4 text-primary hover:text-primary-hover" />
                           Create Invoice
                         </DropdownMenuItem>
 
@@ -164,7 +164,7 @@ const Navbar = () => {
                           render={<Link href="/invoice" />}
                           className="cursor-pointer pb-2.5 pt-1.5"
                         >
-                          <FileText className="size-4" />
+                          <FileText className="size-4 text-primary hover:text-primary-hover" />
                           Invoices
                         </DropdownMenuItem>
                       </DropdownMenuGroup>
