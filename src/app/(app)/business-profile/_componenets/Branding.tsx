@@ -61,7 +61,7 @@ const Branding = ({ serverImages }: Props) => {
                     ref={field.ref}
                     type="number"
                     className="w-28 bg-white text-center"
-                    value={field.value === 0 ? "" : field.value}
+                    value={field.value}
                     placeholder="0.00"
                     aria-invalid={fieldState.invalid}
                     onChange={(e) => field.onChange(e.target.value)}

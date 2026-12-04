@@ -65,3 +65,6 @@ export type CreateInvoiceSchemaInput = z.input<typeof createInvoiceSchema>
 export type CreateInvoiceSchema = z.output<typeof createInvoiceSchema>
 export type UpdateInvoiceSchemaInput = z.output<typeof updateInvoivceSchema>
 export type UpdateInvoiceSchema = z.output<typeof updateInvoivceSchema>
+
+
+

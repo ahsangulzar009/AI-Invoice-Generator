@@ -21,7 +21,7 @@ export type ServerImages = {
   stampUrl: string | null;
   signatureUrl: string | null;
 };
-const EMPTY_FORM: CreateBusinessProfileSchema = {
+const EMPTY_FORM: CreateBusinessProfileSchemaInput = {
   businessName: "",
   email: "",
   address: "",
@@ -32,10 +32,10 @@ const EMPTY_FORM: CreateBusinessProfileSchema = {
   signatureUrl: null,
   signatureName: "",
   signatureTitle: "",
-  defaultTaxPercent: 0,
+  defaultTaxPercent: "",
 };
 
-const toFormValues = (p: BusinessProfileData | null): CreateBusinessProfileSchema =>
+const toFormValues = (p: BusinessProfileData | null): CreateBusinessProfileSchemaInput =>
   p
     ? {
       businessName: p.businessName,
@@ -48,7 +48,7 @@ const toFormValues = (p: BusinessProfileData | null): CreateBusinessProfileSchem
       signatureUrl: null,
       signatureName: p.signatureName ?? "",
       signatureTitle: p.signatureTitle ?? "",
-      defaultTaxPercent: Number(p.defaultTaxPercent),
+      defaultTaxPercent: p.defaultTaxPercent,
     }
     : EMPTY_FORM
 
