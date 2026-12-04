@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { ArrowRight, FileText, LayoutDashboard, Loader, LogOut, Menu, PlusCircle, User, X } from 'lucide-react'
 
 import { useAuth } from '@/hooks/AuthProvider'
@@ -26,6 +26,7 @@ const Navbar = () => {
   const { user, loading, logout } = useAuth()
   const isSignedIn = !!user
   const router = useRouter()
+  const pathname = usePathname()
 
   async function handleLogout() {
     const res = await logout()
@@ -35,6 +36,19 @@ const Navbar = () => {
     }
     toast.success(res.message)
   }
+
+  const isActive = (href: string) => {
+    if (href === '/invoice') return pathname === "/invoice/" || pathname.startsWith('/invoice/')
+    if (href === '/dashboard') return pathname === "/dashboard"
+    if (href === '/business-profile') return pathname === "/business-profile"
+    return pathname === "/"
+  }
+
+  const navLinks = [
+    { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { href: '/business-profile', label: 'Business Profile', icon: User },
+    { href: '/invoice', label: 'Invoice', icon: FileText },
+  ]
 
   const initial = user?.name?.charAt(0).toUpperCase() ?? 'U'
 
@@ -54,21 +68,23 @@ const Navbar = () => {
 
           {/* Center nav — sirf desktop pe (md+) */}
           {isSignedIn && user && (
-            <div className="hidden md:flex items-center gap-10">
-              <Link
-                href={"/invoice/create"}
-                className="flex gap-1.5 hover:text-primary hover:underline items-center justify-center"
-              >
-                <PlusCircle className="size-4 text-primary hover:text-primary-hover" />
-                Create Invoice
-              </Link>
-              <Link
-                href={"/invoice"}
-                className="flex gap-1.5 hover:text-primary hover:underline items-center justify-center"
-              >
-                <FileText className="size-4 text-primary hover:text-primary-hover" />
-                Invoices
-              </Link>
+            <div className="hidden md:flex items-center gap-1">
+              {navLinks.map(({ href, label, icon: Icon }) => {
+                const active = isActive(href)
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    className={`flex gap-1.5 items-center justify-center rounded-full px-3.5 py-2 text-sm transition-colors ${active
+                      ? 'bg-primary/10 text-primary font-medium'
+                      : 'text-gray-700 hover:bg-gray-50 hover:text-primary'
+                      }`}
+                  >
+                    <Icon className="size-4" />
+                    {label}
+                  </Link>
+                )
+              })}
             </div>
           )}
 
@@ -100,85 +116,62 @@ const Navbar = () => {
               <Loader className="text-primary animate-spin size-8" />
             ) : (
               isSignedIn && user && (
-                <div className="flex items-center gap-3">
-                  <div className="hidden text-right md:block">
-                    <p className="text-sm font-medium leading-tight text-gray-900">{user.name}</p>
-                    <p className="max-w-48 truncate text-xs text-muted-foreground">{user.email}</p>
-                  </div>
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    render={
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label="User menu"
+                        className="size-10 cursor-pointer rounded-full p-0 hover:bg-transparent"
+                      />
+                    }
+                  >
+                    <Avatar className="size-10">
+                      <AvatarFallback className="bg-primary font-semibold text-white">
+                        {initial}
+                      </AvatarFallback>
+                    </Avatar>
+                  </DropdownMenuTrigger>
 
-                  <DropdownMenu>
-                    <DropdownMenuTrigger
-                      render={
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          aria-label="User menu"
-                          className="size-10 cursor-pointer rounded-full p-0 hover:bg-transparent"
-                        />
-                      }
+                  <DropdownMenuContent align="end" className="w-56">
+                    {/* Name + email — dono pe show honge */}
+                    <DropdownMenuGroup>
+                      <DropdownMenuLabel className="font-normal">
+                        <p className="text-sm font-medium">{user.name}</p>
+                        <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+                      </DropdownMenuLabel>
+                    </DropdownMenuGroup>
+
+                    <DropdownMenuSeparator className="md:hidden" />
+
+                    {/* Mobile-only items (desktop pe navbar mn hain) */}
+                    {navLinks.map(({ href, label, icon: Icon }) => {
+                      const active = isActive(href)
+                      return (
+                        <DropdownMenuItem
+                          key={href}
+                          render={<Link href={href} />}
+                          className={`cursor-pointer pb-2.5 pt-1.5 md:hidden ${active ? 'bg-primary/10 text-primary font-medium' : ''
+                            }`}
+                        >
+                          <Icon className="size-4" />
+                          {label}
+                        </DropdownMenuItem>
+                      )
+                    })}
+
+                    <DropdownMenuSeparator />
+
+                    <DropdownMenuItem
+                      onClick={handleLogout}
+                      className="cursor-pointer pb-2.5 pt-1.5 text-red-600 focus:text-red-600"
                     >
-                      <Avatar className="size-10">
-                        <AvatarFallback className="bg-primary font-semibold text-white">
-                          {initial}
-                        </AvatarFallback>
-                      </Avatar>
-                    </DropdownMenuTrigger>
-
-                    <DropdownMenuContent align="end" className="w-56">
-                      <DropdownMenuGroup className="md:hidden">
-                        <DropdownMenuLabel className="font-normal">
-                          <p className="text-sm font-medium">{user.name}</p>
-                          <p className="truncate text-xs text-muted-foreground">{user.email}</p>
-                        </DropdownMenuLabel>
-                      </DropdownMenuGroup>
-
-                      <DropdownMenuSeparator className="md:hidden" />
-
-
-                      <DropdownMenuItem
-                        render={<Link href="/business-profile" />}
-                        className="cursor-pointer pb-2.5 pt-1.5"
-                      >
-                        <User className="size-4 text-primary hover:text-primary-hover" />
-                        Business Profile
-                      </DropdownMenuItem>
-
-                      <DropdownMenuItem
-                        render={<Link href="/dashboard" />}
-                        className="cursor-pointer pb-2.5 pt-1.5"
-                      >
-                        <LayoutDashboard className="size-4 text-primary hover:text-primary-hover" />
-                        Dashboard
-                      </DropdownMenuItem>
-
-                      <DropdownMenuGroup className="md:hidden">
-                        <DropdownMenuItem
-                          render={<Link href="/invoice/create" />}
-                          className="cursor-pointer pb-2.5 pt-1.5"
-                        >
-                          <PlusCircle className="size-4 text-primary hover:text-primary-hover" />
-                          Create Invoice
-                        </DropdownMenuItem>
-
-                        <DropdownMenuItem
-                          render={<Link href="/invoice" />}
-                          className="cursor-pointer pb-2.5 pt-1.5"
-                        >
-                          <FileText className="size-4 text-primary hover:text-primary-hover" />
-                          Invoices
-                        </DropdownMenuItem>
-                      </DropdownMenuGroup>
-
-                      <DropdownMenuItem
-                        onClick={handleLogout}
-                        className="cursor-pointer pb-2.5 pt-1.5 border-t mt-1.5 text-red-600 focus:text-red-600"
-                      >
-                        <LogOut className="size-4" />
-                        Logout
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
+                      <LogOut className="size-4" />
+                      Logout
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               )
             )}
 
