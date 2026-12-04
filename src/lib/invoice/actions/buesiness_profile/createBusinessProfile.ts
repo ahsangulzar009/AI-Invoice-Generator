@@ -6,6 +6,7 @@ import { apiValidator } from "@/lib/middleware/apiValidator";
 import { prisma } from "@/lib/prisma";
 import { saveUpload } from "@/lib/fileHandle";
 import { createBusinessProfileSchema, CreateBusinessProfileSchema } from "@/validators/businessProfile.validator";
+import { idParser } from "@/lib/idParser";
 
 
 export async function createBusinessProfileAction(body: CreateBusinessProfileSchema): Promise<CreateBusinessProfileResponse> {
@@ -61,7 +62,7 @@ export async function createBusinessProfileAction(body: CreateBusinessProfileSch
 
     return {
       success: true,
-      businessProfile
+      businessProfile: { ...businessProfile, id: idParser.encode(businessProfile.id) }
     };
 
   } catch (error) {
@@ -75,7 +76,7 @@ export async function createBusinessProfileAction(body: CreateBusinessProfileSch
 
 export type CreateBusinessProfileResponse = ApiResponse<{
   businessProfile: {
-    id: number
+    id: string
     businessName: string
     email: string | null
     logoUrl: string | null

@@ -6,6 +6,7 @@ import { apiValidator } from "@/lib/middleware/apiValidator";
 import { prisma } from "@/lib/prisma";
 import { deleteUpload, saveUpload } from "@/lib/fileHandle";
 import { UpdateBusinessProfileSchema, updateBusinessProfileSchema } from "@/validators/businessProfile.validator";
+import { idParser } from "@/lib/idParser";
 
 export async function updateBusinessProfileAction(
   body: UpdateBusinessProfileSchema
@@ -89,7 +90,7 @@ export async function updateBusinessProfileAction(
 
     return {
       success: true,
-      businessProfile: updatedBusinessProfile
+      businessProfile: {...updatedBusinessProfile, id: idParser.encode(updatedBusinessProfile.id)}
     };
 
   } catch (error) {
@@ -103,7 +104,7 @@ export async function updateBusinessProfileAction(
 
 export type UpdateBusinessProfileResponse = ApiResponse<{
   businessProfile: {
-    id: number;
+    id: string;
     businessName: string;
     email: string | null;
     logoUrl: string | null;

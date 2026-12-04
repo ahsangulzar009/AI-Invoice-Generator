@@ -35,11 +35,16 @@ enum InvoiceStatus {
   OVERDUE
 }
 
+enum Currency{
+  USD
+  EUR
+}
+
 model Invoice{
   id            Int           @id @default(autoincrement())
 
   userId        Int
-  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user          User          @relation(fields: [userId], references: [id], onDelete: Restrict)
 
   invoiceNumber  String
   issueDate      DateTime
@@ -56,25 +61,27 @@ model Invoice{
   clientAddress String?
   clientPhone   String? 
 
-  currency String @default("USD")
+  currency Currency @default(USD)
   status        InvoiceStatus @default(DRAFT)
 
-  logoDataUrl      String? @db.Text
-  stampDataUrl     String? @db.Text
-  signatureDataUrl String? @db.Text
+  logoUrl      String? @db.Text
+  stampUrl     String? @db.Text
+  signatureUrl String? @db.Text
 
-  signatureName  String @default("")
-  signatureTitle String @default("")
+  signatureName  String?
+  signatureTitle String?
 
   taxPercent Decimal @default(0) @db.Decimal(5, 2)
   subtotal   Decimal @default(0) @db.Decimal(12, 2)
   tax        Decimal @default(0) @db.Decimal(12, 2)
   total      Decimal @default(0) @db.Decimal(12, 2)
 
+  isDeleted Boolean @default(false)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-   items         InvoiceItem[]
+  items         InvoiceItem[]
 
   @@unique([userId, invoiceNumber])
   @@index([userId])
@@ -86,7 +93,7 @@ model InvoiceItem {
   id          Int     @id @default(autoincrement())
 
   invoiceId   Int
-  invoice     Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  invoice     Invoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
 
   description String
   qty         Int     @default(1)
