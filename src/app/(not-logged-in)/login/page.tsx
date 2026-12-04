@@ -97,13 +97,13 @@ export default function SignInForm() {
 
             <p className="text-center text-sm text-muted-foreground">
               Don&apos;t have an account?{' '}
-              <Link href="/signup" className="font-medium underline">
+              <Link href="/signup" className="font-medium underline text-primary hover:text-primary-hover">
                 Sign Up
               </Link>
             </p>
 
             <p className="text-center text-xs text-muted-foreground">
-              Powered by <span className="font-semibold">InvoiceFlow</span>
+              Powered by <span className="font-bold text-primary">InvoiceFlow</span>
             </p>
           </CardFooter>
         </form>
