@@ -1,0 +1,139 @@
+"use client";
+
+import { Eye, MoreVertical, Trash2 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+
+export type Invoice = {
+  id: string;
+  invoiceNumber: string;
+  issueDate: string;
+  dueDate: string | null;
+  clientName: string;
+  clientEmail: string | null;
+  currency: string;
+  status: "DRAFT" | "UNPAID" | "PAID" | "OVERDUE";
+  total: string;
+  createdAt: string;
+};
+
+type Props = {
+  invoices?: Invoice[];
+  onView?: (invoice: Invoice) => void;
+  onDelete?: (invoice: Invoice) => void;
+};
+
+const statusVariant = {
+  PAID: "default",
+  UNPAID: "secondary",
+  OVERDUE: "destructive",
+  DRAFT: "outline",
+} as const;
+
+const formatCurrency = (amount: string, currency = "USD") => {
+  try {
+    return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(
+      Number(amount)
+    );
+  } catch {
+    return `${currency} ${amount}`;
+  }
+};
+
+const formatDate = (date: string | null) => {
+  if (!date) return "—";
+  const d = new Date(date);
+  return d.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+};
+
+const InvoiceTable = ({ invoices = [], onView, onDelete }: Props) => {
+  return (
+    <div className="rounded-xl border bg-card">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead className="pl-9">Invoice #</TableHead>
+            <TableHead>Client</TableHead>
+            <TableHead>Amount</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead>Issue Date</TableHead>
+            <TableHead>Due Date</TableHead>
+            <TableHead>Actions</TableHead>
+          </TableRow>
+        </TableHeader>
+
+        <TableBody>
+          {invoices.length === 0 ? (
+            <TableRow>
+              <TableCell colSpan={7} className="h-24 text-center text-muted-foreground">
+                No invoices found
+              </TableCell>
+            </TableRow>
+          ) : (
+            invoices.map((inv) => (
+              <TableRow key={inv.id}>
+                <TableCell className="font-medium">{inv.invoiceNumber}</TableCell>
+                <TableCell>
+                  <div className="font-medium">{inv.clientName}</div>
+                  <div className="text-xs text-muted-foreground">
+                    {inv.clientEmail ?? "—"}
+                  </div>
+                </TableCell>
+                <TableCell className="font-medium">
+                  {formatCurrency(inv.total, inv.currency)}
+                </TableCell>
+                <TableCell>
+                  <Badge variant={statusVariant[inv.status]} className="capitalize">
+                    {inv.status.toLowerCase()}
+                  </Badge>
+                </TableCell>
+                <TableCell>{formatDate(inv.issueDate)}</TableCell>
+                <TableCell>{formatDate(inv.dueDate)}</TableCell>
+                <TableCell className="text-right">
+                  <DropdownMenu>
+                    <DropdownMenuTrigger>
+                      <Button variant="ghost" size="icon">
+                        <MoreVertical className="size-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onClick={() => onView?.(inv)}>
+                        <Eye /> View
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        variant="destructive"
+                        onClick={() => onDelete?.(inv)}
+                      >
+                        <Trash2 /> Delete
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </TableCell>
+              </TableRow>
+            ))
+          )}
+        </TableBody>
+      </Table>
+    </div>
+  );
+};
+
+export default InvoiceTable;

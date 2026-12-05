@@ -1,9 +1,9 @@
+'use server'
+
 import { ApiResponse } from "@/ApiRespnse";
 import { getServerToken } from "@/lib/getServerToken";
 import { aiInvoiceSchema } from "@/validators/aiInvoice.validator";
-
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
-
 
 
 

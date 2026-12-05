@@ -1,5 +1,7 @@
+'use server'
+
 import { ApiResponse } from "@/ApiRespnse";
-import { deleteUpload, saveUpload } from "@/lib/fileHandle";
+import { saveUpload } from "@/lib/fileHandle";
 import { getServerToken } from "@/lib/getServerToken";
 import { idParser } from "@/lib/idParser";
 import { apiValidator } from "@/lib/middleware/apiValidator";
