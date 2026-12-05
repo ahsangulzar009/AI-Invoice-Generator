@@ -1,5 +1,14 @@
 import * as z from 'zod'
 
+const invoiceImageField = z
+  .union([
+    z
+      .instanceof(File)
+      .refine((f) => f.size <= 4 * 1024 * 1024, "Max 4MB")
+      .refine((f) => ['image/png', 'image/jpeg', 'image/webp'].includes(f.type), 'Only png/jpg/webp'),
+    z.string().trim().transform((v) => (v.length ? v : null)),
+  ])
+  .nullish()
 
 export const createInvoiceSchema = z.object({
   invoiceNumber: z.string().trim().min(1, "Invoice Number is required"),
@@ -25,21 +34,9 @@ export const createInvoiceSchema = z.object({
   }),
   status: z.enum(["DRAFT", "UNPAID", "PAID", "OVERDUE"], "Status can only be 'DRAFT, UNPAID, PAID, OVERDUE'"),
 
-  logoUrl: z
-    .instanceof(File)
-    .refine((f) => f.size <= 4 * 1024 * 1024, "Max 4MB")
-    .refine((f) => ['image/png', 'image/jpeg', 'image/webp'].includes(f.type), 'Only png/jpg/webp')
-    .nullish(),
-  stampUrl: z
-    .instanceof(File)
-    .refine((f) => f.size <= 4 * 1024 * 1024, "Max 4MB")
-    .refine((f) => ['image/png', 'image/jpeg', 'image/webp'].includes(f.type), 'Only png/jpg/webp')
-    .nullish(),
-  signatureUrl: z
-    .instanceof(File)
-    .refine((f) => f.size <= 4 * 1024 * 1024, "Max 4MB")
-    .refine((f) => ['image/png', 'image/jpeg', 'image/webp'].includes(f.type), 'Only png/jpg/webp')
-    .nullish(),
+  logoUrl: invoiceImageField,
+  stampUrl: invoiceImageField,
+  signatureUrl: invoiceImageField,
   signatureName: z.string().trim().nullish(),
   signatureTitle: z.string().trim().nullish(),
 

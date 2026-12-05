@@ -37,8 +37,9 @@ const InvoiceTablePage = ({ invoices, initialSearch, initialStatus }: Props) => 
   const stats = {
     total: invoices.length,
     paid: invoices.filter((i) => i.status === "PAID").length,
-    unpaid: invoices.filter((i) => i.status === "UNPAID" || i.status === "OVERDUE").length,
+    unpaid: invoices.filter((i) => i.status === "UNPAID").length,
     drafts: invoices.filter((i) => i.status === "DRAFT").length,
+    overdue: invoices.filter((i) => i.status === "OVERDUE").length,
   };
 
   return (
@@ -51,7 +52,10 @@ const InvoiceTablePage = ({ invoices, initialSearch, initialStatus }: Props) => 
         onStatusChange={setStatus}
         filteredCount={invoices.length}
       />
-      <InvoiceTable invoices={invoices} />
+      <InvoiceTable
+        invoices={invoices}
+        onView={(inv) => router.push(`/invoice/${inv.id}`)}
+      />
     </div>
   );
 };

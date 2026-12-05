@@ -6,10 +6,11 @@ import { useFormContext } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
-import type { CreateBusinessProfileSchema } from "@/validators/businessProfile.validator";
+
+type UploadFieldName = "logoUrl" | "stampUrl" | "signatureUrl";
 
 type Props = {
-  name: "logoUrl" | "stampUrl" | "signatureUrl";
+  name: UploadFieldName;
   label: string;
   title?: string;
   hint: string;
@@ -17,11 +18,10 @@ type Props = {
 };
 
 const ImageUpload = ({ name, label, title, hint, serverUrl }: Props) => {
-  const { setValue, watch, formState } =
-    useFormContext<CreateBusinessProfileSchema>();
+  const { setValue, watch, formState } = useFormContext();
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const file = watch(name);
+  const file = watch(name) as File | null | undefined;
   const [objectUrl, setObjectUrl] = useState<string | null>(null);
 
   useEffect(() => {
@@ -50,7 +50,7 @@ const ImageUpload = ({ name, label, title, hint, serverUrl }: Props) => {
         className="hidden"
         onChange={(e) => {
           pick(e.target.files?.[0] ?? null);
-          e.target.value = ""; 
+          e.target.value = "";
         }}
       />
 

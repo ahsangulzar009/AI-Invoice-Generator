@@ -44,9 +44,9 @@ export async function createInvoiceAction(body: CreateInvoiceSchema): Promise<Cr
     const total = trunc3(subtotal + tax)
 
     const [logoUrl, stampUrl, signatureUrl] = await Promise.all([
-      data.logoUrl instanceof File ? saveUpload(data.logoUrl) : null,
-      data.stampUrl instanceof File ? saveUpload(data.stampUrl) : null,
-      data.signatureUrl instanceof File ? saveUpload(data.signatureUrl) : null,
+      data.logoUrl instanceof File ? saveUpload(data.logoUrl) : data.logoUrl,
+      data.stampUrl instanceof File ? saveUpload(data.stampUrl) : data.stampUrl,
+      data.signatureUrl instanceof File ? saveUpload(data.signatureUrl) : data.signatureUrl,
     ])
 
     const createdInvoice = await prisma.invoice.create({

@@ -61,6 +61,9 @@ const formatDate = (date: string | null) => {
     day: "numeric",
     month: "short",
     year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
   });
 };
 
@@ -102,17 +105,24 @@ const InvoiceTable = ({ invoices = [], onView, onDelete }: Props) => {
                 </TableCell>
                 <TableCell>
                   <Badge variant={statusVariant[inv.status]} className="capitalize">
-                    {inv.status.toLowerCase()}
+                    {inv.status}
                   </Badge>
                 </TableCell>
                 <TableCell>{formatDate(inv.issueDate)}</TableCell>
                 <TableCell>{formatDate(inv.dueDate)}</TableCell>
-                <TableCell className="text-right">
+                <TableCell>
                   <DropdownMenu>
-                    <DropdownMenuTrigger>
-                      <Button variant="ghost" size="icon">
-                        <MoreVertical className="size-4" />
-                      </Button>
+                    <DropdownMenuTrigger
+                      render={
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Actions for ${inv.invoiceNumber}`}
+                          className="cursor-pointer"
+                        />
+                      }
+                    >
+                      <MoreVertical className="size-4" />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem onClick={() => onView?.(inv)}>

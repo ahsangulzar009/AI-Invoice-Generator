@@ -39,15 +39,15 @@ const toFormValues = (p: BusinessProfileData | null): CreateBusinessProfileSchem
   p
     ? {
       businessName: p.businessName,
-      email: p.email ?? "",
-      address: p.address ?? "",
-      phone: p.phone ?? "",
-      taxId: p.taxId ?? "",
+      email: p.email,
+      address: p.address,
+      phone: p.phone,
+      taxId: p.taxId,
       logoUrl: null,
       stampUrl: null,
       signatureUrl: null,
-      signatureName: p.signatureName ?? "",
-      signatureTitle: p.signatureTitle ?? "",
+      signatureName: p.signatureName,
+      signatureTitle: p.signatureTitle,
       defaultTaxPercent: p.defaultTaxPercent,
     }
     : EMPTY_FORM

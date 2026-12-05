@@ -4,12 +4,15 @@ import { Filter, Search } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 type Props = {
-  stats?: { total: number; paid: number; unpaid: number; drafts: number };
+  stats: { total: number; paid: number; unpaid: number; drafts: number; overdue: number };
   search: string;
   onSearchChange: (value: string) => void;
   status: string;
@@ -17,8 +20,16 @@ type Props = {
   filteredCount?: number;
 };
 
+const STATUS_OPTIONS = [
+  { value: "ALL", label: "All Statuses" },
+  { value: "PAID", label: "Paid", color: "bg-emerald-500" },
+  { value: "UNPAID", label: "Unpaid", color: "bg-amber-500" },
+  { value: "OVERDUE", label: "Overdue", color: "bg-red-500" },
+  { value: "DRAFT", label: "Draft", color: "bg-slate-400" },
+];
+
 const InvoiceFilters = ({
-  stats = { total: 0, paid: 0, unpaid: 0, drafts: 0 },
+  stats = { total: 0, paid: 0, unpaid: 0, drafts: 0, overdue: 0 },
   search,
   onSearchChange,
   status,
@@ -30,11 +41,12 @@ const InvoiceFilters = ({
     { label: "Paid", value: stats.paid },
     { label: "Unpaid", value: stats.unpaid },
     { label: "Drafts", value: stats.drafts },
+    { label: "Overdue", value: stats.overdue },
   ];
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         {items.map((item) => (
           <Card key={item.label}>
             <CardContent className="space-y-1">
@@ -73,19 +85,33 @@ const InvoiceFilters = ({
             </div>
           </div>
 
-          <div className="space-y-2 ">
+          <div className="space-y-2">
             <label className="text-sm font-medium">Status</label>
-            <NativeSelect
-              className="w-full mt-2"
+
+            <Select
               value={status}
-              onChange={(e) => onStatusChange(e.target.value)}
+              onValueChange={(value) => onStatusChange(value ?? "All")}
             >
-              <NativeSelectOption value="ALL">All</NativeSelectOption>
-              <NativeSelectOption value="PAID">Paid</NativeSelectOption>
-              <NativeSelectOption value="PAID">Unpaid</NativeSelectOption>
-              <NativeSelectOption value="PAID">Overdue</NativeSelectOption>
-              <NativeSelectOption value="DRAFT">Draft</NativeSelectOption>
-            </NativeSelect>
+              <SelectTrigger className="w-full mt-2 h-10">
+                <SelectValue placeholder="Select status" />
+              </SelectTrigger>
+              <SelectContent>
+                {STATUS_OPTIONS.map((option) => (
+                  <SelectItem
+                    key={option.value}
+                    value={option.value}
+                    className="cursor-pointer"
+                  >
+                    <div className="flex items-center gap-2">
+                      {option.color && (
+                        <span className={`size-2.5 rounded-full ${option.color}`} />
+                      )}
+                      <span>{option.label}</span>
+                    </div>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </CardContent>
       </Card>

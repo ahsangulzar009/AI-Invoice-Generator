@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken";
 
 
 const AUTH_ROUTES = ['/login', '/signup']
-const OPEN_ROUTES = ['/']  
+const OPEN_ROUTES = ['/']
 
 
 export async function proxy(req: NextRequest) {
@@ -12,7 +12,7 @@ export async function proxy(req: NextRequest) {
 
   if (OPEN_ROUTES.includes(pathname)) return NextResponse.next()
 
-   const isAuthRoute = AUTH_ROUTES.includes(pathname)
+  const isAuthRoute = AUTH_ROUTES.includes(pathname)
 
   if (!token) {
     if (isAuthRoute) return NextResponse.next()
@@ -43,7 +43,7 @@ export async function proxy(req: NextRequest) {
 
   return NextResponse.next()
 
-} 
+}
 
 export const config = {
   matcher: ['/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)'],
