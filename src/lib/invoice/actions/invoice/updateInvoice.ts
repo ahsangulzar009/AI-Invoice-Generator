@@ -128,10 +128,6 @@ export async function updateInvoiceAction(
       }
     })
 
-    if (logoUrl && existing.logoUrl) await deleteUpload(existing.logoUrl)
-    if (stampUrl && existing.stampUrl) await deleteUpload(existing.stampUrl)
-    if (signatureUrl && existing.signatureUrl) await deleteUpload(existing.signatureUrl)
-
     return {
       success: true,
       invoice: {

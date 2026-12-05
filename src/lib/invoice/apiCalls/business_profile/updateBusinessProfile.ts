@@ -1,7 +1,7 @@
 
 import { UpdateBusinessProfileSchema } from "@/validators/businessProfile.validator";
 import { updateBusinessProfileAction, UpdateBusinessProfileResponse } from "../../actions/buesiness_profile/updateBusinessProfile";
-
+export { type UpdateBusinessProfileResponse } from "../../actions/buesiness_profile/updateBusinessProfile";
 
 export const updateBusinessProfile = async (
   body: UpdateBusinessProfileSchema

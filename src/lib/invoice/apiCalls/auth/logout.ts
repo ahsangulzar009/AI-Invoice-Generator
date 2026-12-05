@@ -1,4 +1,5 @@
 import { logoutAction, LogoutResponse } from "../../actions/auth/logout";
+export { type LogoutResponse } from "../../actions/auth/logout";
 
 
 export const logout = async () => {

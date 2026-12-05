@@ -1,5 +1,6 @@
 import { CreateBusinessProfileSchema } from "@/validators/businessProfile.validator";
 import { createBusinessProfileAction, CreateBusinessProfileResponse } from "../../actions/buesiness_profile/createBusinessProfile";
+export { type CreateBusinessProfileResponse } from "../../actions/buesiness_profile/createBusinessProfile";
 
 
 export const createBusinessProfile = async (

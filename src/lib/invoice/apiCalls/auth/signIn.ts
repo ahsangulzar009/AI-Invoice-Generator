@@ -1,5 +1,6 @@
 import { SignInSchema } from "@/validators/auth.validator";
 import { signInAction, SignInResponse } from "../../actions/auth/signIn";
+export { type SignInResponse } from "../../actions/auth/signIn";
 
 
 export const signIn = async (

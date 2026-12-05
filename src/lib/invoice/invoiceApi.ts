@@ -7,6 +7,13 @@ import { CreateBusinessProfileSchema, UpdateBusinessProfileSchema } from "@/vali
 import { createBusinessProfile as createBusinessProfileFunc } from "./apiCalls/business_profile/createBusinessProfile";
 import { updateBusinessProfile as updateBusinessProfileFunc } from "./apiCalls/business_profile/updateBusinessProfile";
 import { getBusinessProfile as getBusinessProfileFunc } from "./apiCalls/business_profile/getBusinessProfile";
+import { createInvoice as createInvoiceFunc } from "./apiCalls/invoice/createInvoice";
+import { CreateInvoiceSchema, UpdateInvoiceSchema } from "@/validators/invoice.validator";
+import { updateInvoice as updateInvoiceFunc } from "./apiCalls/invoice/updateInvoice";
+import { deleteInvoice as deleteInvoiceFunc } from "./apiCalls/invoice/deleteInvoice";
+import { generateInvoiceByAI as generateInvoiceByAIFunc } from "./apiCalls/invoice/genereInvoiceByAI";
+import { getInvoices as getInvoicesFunc } from "./apiCalls/invoice/getInvoices";
+import { getInvoiceById as getInvoiceByIdFunc } from "./apiCalls/invoice/getInvoiceById";
 
 export class InvoiceApi {
   private readonly BaseUrl: string
@@ -31,15 +38,43 @@ export class InvoiceApi {
     return logoutFunc()
   }
 
-  createBusinessProfile(data: CreateBusinessProfileSchema){
+  createBusinessProfile(data: CreateBusinessProfileSchema) {
     return createBusinessProfileFunc(data)
   }
-  updateBusinessProfile(data: UpdateBusinessProfileSchema){
+  updateBusinessProfile(data: UpdateBusinessProfileSchema) {
     return updateBusinessProfileFunc(data)
   }
 
-  getBusinessProfile({accessToken}:{accessToken: string}){
+  getBusinessProfile({ accessToken }: { accessToken: string }) {
     return getBusinessProfileFunc(this.BaseUrl, accessToken)
+  }
+
+  createInvoice(data: CreateInvoiceSchema) {
+    return createInvoiceFunc(data)
+  }
+
+  updateInvoice({ id, data }: { id: string, data: UpdateInvoiceSchema }) {
+    return updateInvoiceFunc(id, data)
+  }
+
+  deleteInvoice({ ids }: { ids: string[] }) {
+    return deleteInvoiceFunc(ids)
+  }
+
+  generateInvoiceByAI({ prompt }: { prompt: string }) {
+    return generateInvoiceByAIFunc(prompt)
+  }
+
+  getInvoices(
+    { accessToken, params }: { accessToken: string, params?: { status?: "DRAFT" | "UNPAID" | "PAID" | "OVERDUE", search?: string } }
+  ) {
+    return getInvoicesFunc(this.BaseUrl, accessToken, params)
+  }
+
+  getInvoiceById(
+    { accessToken, id }: { accessToken: string, id: string }
+  ) {
+    return getInvoiceByIdFunc(this.BaseUrl, accessToken, id)
   }
 
 }
