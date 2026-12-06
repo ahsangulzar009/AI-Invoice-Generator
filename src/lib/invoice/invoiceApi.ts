@@ -15,6 +15,7 @@ import { updateInvoiceStatus as updateInvoiceStatusFunc, type InvoiceStatus } fr
 import { generateInvoiceByAI as generateInvoiceByAIFunc } from "./apiCalls/invoice/genereInvoiceByAI";
 import { getInvoices as getInvoicesFunc } from "./apiCalls/invoice/getInvoices";
 import { getInvoiceById as getInvoiceByIdFunc } from "./apiCalls/invoice/getInvoiceById";
+import { getInvoiceStats as getInvoiceStatsFunc } from "./apiCalls/invoice/getInvoiceStats";
 
 export class InvoiceApi {
   private readonly BaseUrl: string
@@ -71,7 +72,7 @@ export class InvoiceApi {
   }
 
   getInvoices(
-    { accessToken, params }: { accessToken: string, params?: { status?: "DRAFT" | "UNPAID" | "PAID" | "OVERDUE", search?: string } }
+    { accessToken, params }: { accessToken: string, params?: { status?: "DRAFT" | "UNPAID" | "PAID" | "OVERDUE", search?: string, page?: number, limit?: number } }
   ) {
     return getInvoicesFunc(this.BaseUrl, accessToken, params)
   }
@@ -80,6 +81,10 @@ export class InvoiceApi {
     { accessToken, id }: { accessToken: string, id: string }
   ) {
     return getInvoiceByIdFunc(this.BaseUrl, accessToken, id)
+  }
+
+  getInvoiceStats() {
+    return getInvoiceStatsFunc()
   }
 
 }

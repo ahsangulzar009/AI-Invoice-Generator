@@ -17,5 +17,6 @@ export * from "./apiCalls/invoice/updateInvoiceStatus"
 export * from "./apiCalls/invoice/genereInvoiceByAI"
 export * from "./apiCalls/invoice/getInvoices"
 export * from "./apiCalls/invoice/getInvoiceById"
+export * from "./apiCalls/invoice/getInvoiceStats"
 
 export { INVOICE_API_ROUTES } from "./apiRoutes" 
