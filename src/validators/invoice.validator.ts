@@ -13,7 +13,7 @@ const invoiceImageField = z
 export const createInvoiceSchema = z.object({
   invoiceNumber: z.string().trim().min(1, "Invoice Number is required"),
   issueDate: z.iso.datetime("Issue Date is required").trim(),
-  dueDate: z.iso.datetime().trim().nullish(),
+  dueDate: z.iso.datetime().trim().or(z.literal("")).nullish(),
 
   fromBusinessName: z.string().trim().min(1, "Business Name is required"),
   fromEmail: z.email("Invalid email address").trim().toLowerCase(),

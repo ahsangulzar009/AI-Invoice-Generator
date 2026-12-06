@@ -1,7 +1,11 @@
 import * as z from "zod";
 
 export const aiInvoiceSchema = z.object({
-  dueDate: z.string().describe("Invoice payment due date in YYYY-MM-DD format. Empty string if not provided."),
+  dueDate: z
+    .string()
+    .describe(
+      "Invoice payment due date as a full ISO 8601 UTC datetime, e.g. 2026-12-22T00:00:00.000Z. Empty string if not provided."
+    ),
 
   fromBusinessName: z.string().describe("Name of the business issuing this invoice. Empty string if not provided."),
   fromEmail: z.string().describe("Email address of the business issuing the invoice. Empty string if not provided."),

@@ -66,6 +66,15 @@ function getAIErrorMessage(error: unknown): string {
 }
 
 
+const generateInvoiceNumber = (date: Date = new Date()): string => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  const random = Math.floor(10000 + Math.random() * 90000);
+
+  return `INV-${year}${month}${day}-${random}`;
+};
+
 const llm = new ChatGoogleGenerativeAI({
   model: "gemini-3.1-flash-lite",
   apiKey: process.env.GEMINI_API_KEY,
@@ -118,6 +127,7 @@ Rules:
 - Missing string values must be empty strings.
 - Missing tax percentage must be 0.
 - Missing due date must be an empty string.
+- Due date must be a full ISO 8601 UTC datetime, e.g. 2026-12-22T00:00:00.000Z.
 - If no invoice items are mentioned, return an empty items array.
 - Quantity must be a positive integer.
 - Unit price must be a non-negative number.
@@ -134,9 +144,13 @@ ${prompt.trim()}
     );
     const data = {
       invoice: {
-        invoiceNumber: `INV-${Math.floor(1000 + Math.random() * 9000)}`,
+        invoiceNumber: generateInvoiceNumber(),
         issueDate: new Date().toISOString(),
-        ...invoice
+        ...invoice,
+        // "2026-12-22" => "2026-12-22T00:00:00.000Z"
+        dueDate: /^\d{4}-\d{2}-\d{2}$/.test(invoice.dueDate)
+          ? `${invoice.dueDate}T00:00:00.000Z`
+          : invoice.dueDate,
       }
     }
 

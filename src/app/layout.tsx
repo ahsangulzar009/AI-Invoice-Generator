@@ -34,7 +34,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           position="top-center"
           toastOptions={{
             classNames: {
-              toast: "!w-[290px]",
               title: "!font-semibold !text-[16px]",
               success: '!text-primary',
               loading: '!text-primary',

@@ -1,9 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, Loader2, Save } from "lucide-react";
+import { Eye, Loader2, Save, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useMemo } from "react";
+import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -20,6 +20,7 @@ import BillTo from "./BillTo";
 import DigitalAssets from "./DigitalAssets";
 import InvoiceDetails from "./InvoiceDetails";
 import InvoiceItems from "./InvoiceItems";
+import GenerateInvoiceByAIDialog, { type AiInvoice } from "./GenerateInvoiceByAIDialog";
 import Link from "next/link";
 
 
@@ -86,6 +87,31 @@ const InvoiceForm = ({
   const { isSubmitting } = methods.formState;
   const router = useRouter();
   const isEditing = Boolean(invoiceId);
+  const [aiOpen, setAiOpen] = useState(false);
+
+  function handleAIGenerated(invoice: AiInvoice) {
+    const current = methods.getValues();
+
+    methods.reset({
+      ...current,
+      invoiceNumber: invoice.invoiceNumber || current.invoiceNumber,
+      issueDate: invoice.issueDate || current.issueDate,
+      dueDate: invoice.dueDate || current.dueDate,
+
+      fromBusinessName: invoice.fromBusinessName || current.fromBusinessName,
+      fromEmail: invoice.fromEmail || current.fromEmail,
+      fromAddress: invoice.fromAddress || current.fromAddress,
+      fromPhone: invoice.fromPhone || current.fromPhone,
+
+      clientName: invoice.clientName || current.clientName,
+      clientEmail: invoice.clientEmail || current.clientEmail,
+      clientAddress: invoice.clientAddress || current.clientAddress,
+      clientPhone: invoice.clientPhone || current.clientPhone,
+
+      taxPercent: invoice.taxPercent || current.taxPercent,
+      items: invoice.items.length ? invoice.items : current.items,
+    });
+  }
 
   async function onSubmit(values: CreateInvoiceSchema) {
     const { data } = invoiceId
@@ -107,7 +133,7 @@ const InvoiceForm = ({
 
   return (
     <div className="mx-auto flex h-[calc(100dvh-4rem)] w-full max-w-6xl flex-col overflow-hidden">
-      {/* ---------- sticky header ---------- */}
+
       <div className="sticky top-0 z-20 flex shrink-0 flex-col gap-3 border-b border-border/60 bg-background/95 px-3 py-3 backdrop-blur sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4 lg:px-6">
         <div className="min-w-0 space-y-1">
           <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
@@ -120,19 +146,30 @@ const InvoiceForm = ({
           </p>
         </div>
 
-        {
-          isEditing &&
+        <div className="flex w-full shrink-0 gap-2 sm:w-auto">
           <Button
+            type="button"
             variant="outline"
-            className="h-10 w-full shrink-0 text-primary border-primary hover:text-primary sm:w-35"
-            nativeButton={false}
-            render={<Link href={`/invoice/${invoiceId}/preview`} />}
+            onClick={() => setAiOpen(true)}
+            className="h-10 w-full cursor-pointer border-primary/40 text-primary hover:text-primary sm:w-auto"
           >
-            <Eye />
-            Preview
+            <Sparkles />
+            Generate with AI
           </Button>
 
-        }
+          {
+            isEditing &&
+            <Button
+              variant="outline"
+              className="h-10 w-full shrink-0 text-primary border-primary hover:text-primary sm:w-35"
+              nativeButton={false}
+              render={<Link href={`/invoice/${invoiceId}/preview`} />}
+            >
+              <Eye />
+              Preview
+            </Button>
+          }
+        </div>
       </div>
 
       <FormProvider {...methods}>
@@ -141,7 +178,6 @@ const InvoiceForm = ({
           className="flex min-h-0 flex-1 flex-col"
           noValidate
         >
-          {/* ---------- scrollable body ---------- */}
           <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 py-4 sm:space-y-6 sm:px-5 sm:py-6 lg:px-6">
             <InvoiceDetails />
 
@@ -178,6 +214,12 @@ const InvoiceForm = ({
           </div>
         </form>
       </FormProvider>
+
+      <GenerateInvoiceByAIDialog
+        open={aiOpen}
+        onOpenChange={setAiOpen}
+        onGenerated={handleAIGenerated}
+      />
     </div>
   );
 };
