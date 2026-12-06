@@ -53,7 +53,7 @@ const Navbar = () => {
   const initial = user?.name?.charAt(0).toUpperCase() ?? 'U'
 
   return (
-    <header className="fixed w-full z-30 bg-white/80 backdrop-blur-sm border-b border-gray-100">
+    <header className="fixed w-full z-30 bg-white/80 backdrop-blur-sm border-b border-gray-100 print:hidden">
       <div className="max-w-7xl mx-auto px-6">
         <nav className="flex items-center justify-between h-16">
           {/* Logo */}

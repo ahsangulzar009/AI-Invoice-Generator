@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, MoreVertical, Trash2 } from "lucide-react";
+import { Eye, MoreVertical, Pencil, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -125,12 +125,13 @@ const InvoiceTable = ({ invoices = [], onView, onDelete }: Props) => {
                       <MoreVertical className="size-4" />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => onView?.(inv)}>
-                        <Eye /> View
+                      <DropdownMenuItem onClick={() => onView?.(inv)} className="cursor-pointer">
+                        <Pencil /> View
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         variant="destructive"
                         onClick={() => onDelete?.(inv)}
+                        className="cursor-pointer"
                       >
                         <Trash2 /> Delete
                       </DropdownMenuItem>

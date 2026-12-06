@@ -76,6 +76,19 @@ const Footer = () => {
         <p className="text-center text-xs text-gray-600 sm:text-sm">
           &copy; {new Date().getFullYear()} InvoiceFlow. All rights reserved.
         </p>
+
+        <div className="mt-2 flex items-center justify-center gap-1.5 text-xs text-gray-500">
+          <img
+            src="/logo.png"
+            alt=""
+            aria-hidden="true"
+            className="size-4 object-contain"
+          />
+          <span>
+            Powered by{" "}
+            <span className="font-semibold text-gray-700">InvoiceFlow</span>
+          </span>
+        </div>
       </div>
     </footer>
   )

@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, Save } from "lucide-react";
+import { Eye, Loader2, Save } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 import { FormProvider, useForm } from "react-hook-form";
@@ -20,6 +20,7 @@ import BillTo from "./BillTo";
 import DigitalAssets from "./DigitalAssets";
 import InvoiceDetails from "./InvoiceDetails";
 import InvoiceItems from "./InvoiceItems";
+import Link from "next/link";
 
 
 export type InvoiceFormValues = CreateInvoiceSchemaInput;
@@ -99,42 +100,70 @@ const InvoiceForm = ({
     toast.success(
       `Invoice ${data.invoice.invoiceNumber} ${isEditing ? "updated" : "created"
       } successfully`,
-    );
-    router.push("/invoice");
+    )
+    router.push(`/invoice/${data.invoice.id}/preview`);
     router.refresh();
   };
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 px-3 py-4 sm:px-5 sm:py-6 lg:px-6">
-      <div className="space-y-1">
-        <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
-          {isEditing ? "Edit Invoice" : "Create Invoice"}
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          {isEditing
-            ? "Update invoice details, line items and branding"
-            : "Fill in the invoice details, add line items and configure branding"}
-        </p>
+    <div className="mx-auto flex h-[calc(100dvh-4rem)] w-full max-w-6xl flex-col overflow-hidden">
+      {/* ---------- sticky header ---------- */}
+      <div className="sticky top-0 z-20 flex shrink-0 flex-col gap-3 border-b border-border/60 bg-background/95 px-3 py-3 backdrop-blur sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4 lg:px-6">
+        <div className="min-w-0 space-y-1">
+          <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
+            {isEditing ? "Edit Invoice" : "Create Invoice"}
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            {isEditing
+              ? "Update invoice details, line items and branding"
+              : "Fill in the invoice details, add line items and configure branding"}
+          </p>
+        </div>
+
+        {
+          isEditing &&
+          <Button
+            variant="outline"
+            className="h-10 w-full shrink-0 text-primary border-primary hover:text-primary sm:w-35"
+            nativeButton={false}
+            render={<Link href={`/invoice/${invoiceId}/preview`} />}
+          >
+            <Eye />
+            Preview
+          </Button>
+
+        }
       </div>
 
       <FormProvider {...methods}>
         <form
           onSubmit={methods.handleSubmit(onSubmit)}
-          className="space-y-5 sm:space-y-6"
+          className="flex min-h-0 flex-1 flex-col"
           noValidate
         >
+          {/* ---------- scrollable body ---------- */}
+          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 py-4 sm:space-y-6 sm:px-5 sm:py-6 lg:px-6">
+            <InvoiceDetails />
 
-          <InvoiceDetails />
+            <BillFrom />
 
-          <BillFrom />
+            <BillTo />
 
-          <BillTo />
+            <InvoiceItems />
 
-          <InvoiceItems />
+            <DigitalAssets serverImages={serverImages} />
+          </div>
 
-          <DigitalAssets serverImages={serverImages} />
-
-          <div className="flex justify-end pb-6">
+          <div className="sticky bottom-0 z-20 flex shrink-0 flex-col gap-3 border-t border-border/60 bg-background/95 px-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:flex-row sm:justify-end sm:gap-4 sm:px-5 sm:py-4 lg:px-6">
+            <Button
+              type="button"
+              onClick={() => router.push("/invoice")}
+              variant="outline"
+              disabled={isSubmitting}
+              className="h-11 w-full cursor-pointer text-sm border-primary sm:w-48"
+            >
+              Cancel
+            </Button>
             <Button
               type="submit"
               disabled={isSubmitting}

@@ -1,6 +1,9 @@
+import Link from "next/link";
 import { cookies } from "next/headers";
+import { Eye } from "lucide-react";
 
 import ErrorFallback from "@/components/ErrorFallback";
+import { Button } from "@/components/ui/button";
 import { invoiceApi } from "@/lib/invoiceApiCall";
 import InvoiceForm, {
   type InvoiceFormValues,
@@ -84,15 +87,17 @@ const InvoiceEditPage = async ({ params }: Props) => {
   };
 
   return (
-    <InvoiceForm
-      invoiceId={id}
-      defaultValues={defaultValues}
-      serverImages={{
-        logoUrl: invoice.logoUrl ?? null,
-        stampUrl: invoice.stampUrl ?? null,
-        signatureUrl: invoice.signatureUrl ?? null,
-      }}
-    />
+    <div>
+      <InvoiceForm
+        invoiceId={id}
+        defaultValues={defaultValues}
+        serverImages={{
+          logoUrl: invoice.logoUrl ?? null,
+          stampUrl: invoice.stampUrl ?? null,
+          signatureUrl: invoice.signatureUrl ?? null,
+        }}
+      />
+    </div>
   );
 };
 

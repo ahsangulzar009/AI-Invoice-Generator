@@ -44,7 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
         <AuthProvider>
           <Navbar />
-          <main className="pt-16">
+          <main className="pt-16 print:pt-0">
             {children}
           </main>
         </AuthProvider>
