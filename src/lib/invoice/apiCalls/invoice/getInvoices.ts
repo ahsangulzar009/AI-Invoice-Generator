@@ -10,6 +10,8 @@ export const getInvoices = async (
   params?: {
     status?: "DRAFT" | "UNPAID" | "PAID" | "OVERDUE";
     search?: string;
+    page?: number;
+    limit?: number;
   }
 ) => {
   try {
@@ -20,6 +22,8 @@ export const getInvoices = async (
 
     if (params?.status) url.searchParams.set("status", params.status);
     if (params?.search?.trim()) url.searchParams.set("search", params.search.trim());
+    if (params?.page && params.page > 0) url.searchParams.set("page", String(params.page));
+    if (params?.limit && params.limit > 0) url.searchParams.set("limit", String(params.limit));
 
     const response = await fetch(url.toString(), {
       method: "GET",
@@ -53,4 +57,10 @@ export type GetInvoicesResponse = ApiResponse<{
     total: string
     createdAt: string
   }[]
+  pagination: {
+    page: number
+    limit: number
+    total: number
+    totalPages: number
+  }
 }>

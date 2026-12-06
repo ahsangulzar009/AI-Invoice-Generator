@@ -11,6 +11,7 @@ import { createInvoice as createInvoiceFunc } from "./apiCalls/invoice/createInv
 import { CreateInvoiceSchema, UpdateInvoiceSchema } from "@/validators/invoice.validator";
 import { updateInvoice as updateInvoiceFunc } from "./apiCalls/invoice/updateInvoice";
 import { deleteInvoice as deleteInvoiceFunc } from "./apiCalls/invoice/deleteInvoice";
+import { updateInvoiceStatus as updateInvoiceStatusFunc, type InvoiceStatus } from "./apiCalls/invoice/updateInvoiceStatus";
 import { generateInvoiceByAI as generateInvoiceByAIFunc } from "./apiCalls/invoice/genereInvoiceByAI";
 import { getInvoices as getInvoicesFunc } from "./apiCalls/invoice/getInvoices";
 import { getInvoiceById as getInvoiceByIdFunc } from "./apiCalls/invoice/getInvoiceById";
@@ -59,6 +60,10 @@ export class InvoiceApi {
 
   deleteInvoice({ ids }: { ids: string[] }) {
     return deleteInvoiceFunc(ids)
+  }
+
+  updateInvoiceStatus({ ids, status }: { ids: string[], status: InvoiceStatus }) {
+    return updateInvoiceStatusFunc(ids, status)
   }
 
   generateInvoiceByAI({ prompt }: { prompt: string }) {

@@ -7,7 +7,7 @@ import ErrorFallback from "@/components/ErrorFallback";
 import { invoiceApi } from "@/lib/invoiceApiCall";
 
 type Props = {
-  searchParams: Promise<{ status?: string; search?: string }>;
+  searchParams: Promise<{ status?: string; search?: string; page?: string }>;
 };
 const STATUSES = ["DRAFT", "UNPAID", "PAID", "OVERDUE"] as const;
 type Status = (typeof STATUSES)[number];
@@ -26,7 +26,8 @@ const InvoiceManagementPage = async ({ searchParams }: Props) => {
     );
   }
 
-  const { status: st, search } = await searchParams;
+  const { status: st, search, page: pageParam } = await searchParams;
+  const page = Number(pageParam) > 0 ? Math.floor(Number(pageParam)) : 1;
   const upperStatus = st?.toUpperCase();
   const validStatus = STATUSES.includes(upperStatus as Status)
     ? (upperStatus as Status)
@@ -34,7 +35,7 @@ const InvoiceManagementPage = async ({ searchParams }: Props) => {
 
   const { data, status } = await invoiceApi.getInvoices({
     accessToken,
-    params: { status: validStatus, search },
+    params: { status: validStatus, search, page },
   });
 
   if (!data || !status) {
@@ -87,6 +88,9 @@ const InvoiceManagementPage = async ({ searchParams }: Props) => {
         invoices={data.invoices}
         initialSearch={search ?? ""}
         initialStatus={validStatus?.toLowerCase() ?? "all"}
+        page={data.pagination.page}
+        totalPages={data.pagination.totalPages}
+        total={data.pagination.total}
       />
     </div>
   );

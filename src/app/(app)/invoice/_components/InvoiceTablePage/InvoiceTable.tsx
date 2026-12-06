@@ -33,6 +33,8 @@ export type Invoice = {
 
 type Props = {
   invoices?: Invoice[];
+  selectedIds?: string[];
+  onSelectionChange?: (ids: string[]) => void;
   onView?: (invoice: Invoice) => void;
   onDelete?: (invoice: Invoice) => void;
 };
@@ -67,13 +69,44 @@ const formatDate = (date: string | null) => {
   });
 };
 
-const InvoiceTable = ({ invoices = [], onView, onDelete }: Props) => {
+const InvoiceTable = ({
+  invoices = [],
+  selectedIds = [],
+  onSelectionChange,
+  onView,
+  onDelete,
+}: Props) => {
+  const selected = new Set(selectedIds);
+  const allSelected =
+    invoices.length > 0 && invoices.every((inv) => selected.has(inv.id));
+
+  const toggleAll = (checked: boolean) => {
+    onSelectionChange?.(checked ? invoices.map((inv) => inv.id) : []);
+  };
+
+  const toggleOne = (id: string) => {
+    onSelectionChange?.(
+      selected.has(id)
+        ? selectedIds.filter((x) => x !== id)
+        : [...selectedIds, id],
+    );
+  };
+
   return (
     <div className="rounded-xl border bg-card">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="pl-9">Invoice #</TableHead>
+            <TableHead className="w-10 pl-4">
+              <input
+                type="checkbox"
+                aria-label="Select all invoices"
+                className="size-4 cursor-pointer accent-primary align-middle"
+                checked={allSelected}
+                onChange={(e) => toggleAll(e.target.checked)}
+              />
+            </TableHead>
+            <TableHead>Invoice #</TableHead>
             <TableHead>Client</TableHead>
             <TableHead>Amount</TableHead>
             <TableHead>Status</TableHead>
@@ -86,13 +119,25 @@ const InvoiceTable = ({ invoices = [], onView, onDelete }: Props) => {
         <TableBody>
           {invoices.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={7} className="h-24 text-center text-muted-foreground">
+              <TableCell colSpan={8} className="h-24 text-center text-muted-foreground">
                 No invoices found
               </TableCell>
             </TableRow>
           ) : (
             invoices.map((inv) => (
-              <TableRow key={inv.id}>
+              <TableRow
+                key={inv.id}
+                data-state={selected.has(inv.id) ? "selected" : undefined}
+              >
+                <TableCell className="pl-4">
+                  <input
+                    type="checkbox"
+                    aria-label={`Select ${inv.invoiceNumber}`}
+                    className="size-4 cursor-pointer accent-primary align-middle"
+                    checked={selected.has(inv.id)}
+                    onChange={() => toggleOne(inv.id)}
+                  />
+                </TableCell>
                 <TableCell className="font-medium">{inv.invoiceNumber}</TableCell>
                 <TableCell>
                   <div className="font-medium">{inv.clientName}</div>
