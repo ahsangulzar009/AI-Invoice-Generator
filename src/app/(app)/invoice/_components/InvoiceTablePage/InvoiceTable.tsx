@@ -17,6 +17,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useRouter } from "next/navigation";
 
 export type Invoice = {
   id: string;
@@ -35,7 +36,6 @@ type Props = {
   invoices?: Invoice[];
   selectedIds?: string[];
   onSelectionChange?: (ids: string[]) => void;
-  onView?: (invoice: Invoice) => void;
   onDelete?: (invoice: Invoice) => void;
 };
 
@@ -73,9 +73,9 @@ const InvoiceTable = ({
   invoices = [],
   selectedIds = [],
   onSelectionChange,
-  onView,
   onDelete,
 }: Props) => {
+  const router = useRouter()
   const selected = new Set(selectedIds);
   const allSelected =
     invoices.length > 0 && invoices.every((inv) => selected.has(inv.id));
@@ -169,9 +169,12 @@ const InvoiceTable = ({
                     >
                       <MoreVertical className="size-4" />
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => onView?.(inv)} className="cursor-pointer">
-                        <Pencil /> View
+                    <DropdownMenuContent align="end" className="w-40 pb-3 pt-2 pl-2">
+                      <DropdownMenuItem onClick={() => router.push(`/invoice/${inv.id}/preview`)} className="cursor-pointer">
+                        <Eye /> Preview
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => router.push(`/invoice/${inv.id}`)} className="cursor-pointer">
+                        <Pencil /> Edit
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         variant="destructive"

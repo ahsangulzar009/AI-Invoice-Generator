@@ -164,7 +164,6 @@ const InvoiceTablePage = ({
         invoices={invoices}
         selectedIds={selectedIds}
         onSelectionChange={setSelectedIds}
-        onView={(inv) => router.push(`/invoice/${inv.id}`)}
         onDelete={(inv) => {
           setSelectedIds([inv.id]);
           setConfirmOpen(true);
