@@ -2,11 +2,11 @@ import { ApiResponse } from "@/ApiRespnse";
 import { getServerToken } from "@/lib/getServerToken";
 import { idParser } from "@/lib/idParser";
 import { prisma } from "@/lib/prisma";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
 
 
-export async function GET(req: NextResponse) {
+export async function GET(req: NextRequest) {
   try {
     const currentUserId = (await getServerToken())?.userId
     if (!currentUserId) {
