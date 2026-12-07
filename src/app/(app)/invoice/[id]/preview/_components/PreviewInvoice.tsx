@@ -346,12 +346,13 @@ const PreviewInvoice = ({ invoice }: Props) => {
           </div>
 
           <div className="print-avoid-break flex items-center justify-center gap-2 border-t border-gray-300 pt-4 text-xs text-muted-foreground">
-            <img
-              src="/logo.png"
-              alt=""
-              aria-hidden="true"
-              className="size-4 object-contain"
-            />
+            <Image
+                src="/favicon.png"
+                alt="logo"
+                className="object-contain"
+                width={40}
+                height={40}
+              />
             <span>
               Powered by{" "}
               <span className="font-semibold text-foreground">InvoiceFlow</span>

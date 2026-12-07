@@ -19,6 +19,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { toast } from 'sonner';
+import Image from 'next/image';
 
 const Navbar = () => {
   const [open, setOpen] = useState(false)
@@ -59,10 +60,13 @@ const Navbar = () => {
           {/* Logo */}
           <div className="flex items-center gap-4">
             <Link href="/" className="inline-flex items-center">
-              <img src="/logo.png" alt="logo" className="h-12 w-12 object-contain" />
-              <span className="font-semibold text-lg tracking-tight">
-                InvoiceFlow
-              </span>
+              <Image
+                src="/logo.png"
+                alt="logo"
+                className="object-contain"
+                width={100}
+                height={150}
+              />
             </Link>
           </div>
 

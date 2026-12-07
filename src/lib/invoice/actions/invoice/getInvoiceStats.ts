@@ -2,6 +2,7 @@
 
 import { ApiResponse } from "@/ApiRespnse";
 import { getServerToken } from "@/lib/getServerToken";
+import { idParser } from "@/lib/idParser";
 import { prisma } from "@/lib/prisma";
 
 type StatusCounts = { DRAFT: number; UNPAID: number; PAID: number; OVERDUE: number }
@@ -13,15 +14,34 @@ export async function getInvoiceStatsAction(): Promise<GetInvoiceStatsResponse> 
       return { success: false, message: 'Authentication required' }
     }
 
-    const grouped = await prisma.invoice.groupBy({
-      by: ['status', 'currency'],
-      where: { userId: currentUserId, isDeleted: false },
-      _count: { _all: true },
-      _sum: { total: true },
-    })
+    const [grouped, recent] = await Promise.all([
+      prisma.invoice.groupBy({
+        by: ['status', 'currency'],
+        where: { userId: currentUserId, isDeleted: false },
+        _count: { _all: true },
+        _sum: { total: true },
+      }),
+      prisma.invoice.findMany({
+        where: { userId: currentUserId, isDeleted: false },
+        orderBy: { createdAt: 'desc' },
+        take: 5,
+        select: {
+          id: true,
+          invoiceNumber: true,
+          clientName: true,
+          status: true,
+          total: true,
+          currency: true,
+          createdAt: true,
+        },
+      }),
+    ])
 
     const counts: StatusCounts = { DRAFT: 0, UNPAID: 0, PAID: 0, OVERDUE: 0 }
-    const amounts: Record<string, { paid: number; unpaid: number; overdue: number }> = {}
+    const perCurrency: Record<
+      string,
+      { invoiceCount: number; billed: number; paid: number; unpaid: number; overdue: number }
+    > = {}
     let invoiceCount = 0
 
     for (const group of grouped) {
@@ -29,33 +49,44 @@ export async function getInvoiceStatsAction(): Promise<GetInvoiceStatsResponse> 
       invoiceCount += group._count._all
 
       const amount = group._sum.total?.toNumber() ?? 0
-      const bucket = (amounts[group.currency] ??= { paid: 0, unpaid: 0, overdue: 0 })
+      const bucket = (perCurrency[group.currency] ??= {
+        invoiceCount: 0,
+        billed: 0,
+        paid: 0,
+        unpaid: 0,
+        overdue: 0,
+      })
+
+      bucket.invoiceCount += group._count._all
+      bucket.billed += amount
 
       if (group.status === 'PAID') bucket.paid += amount
       if (group.status === 'UNPAID') bucket.unpaid += amount
       if (group.status === 'OVERDUE') bucket.overdue += amount
     }
 
-    const currency =
-      Object.keys(amounts).sort(
-        (a, b) =>
-          amounts[b].paid + amounts[b].unpaid + amounts[b].overdue -
-          (amounts[a].paid + amounts[a].unpaid + amounts[a].overdue)
-      )[0] ?? 'USD'
-
-    const paid = amounts[currency]?.paid ?? 0
-    const unpaid = amounts[currency]?.unpaid ?? 0
-    const overdue = amounts[currency]?.overdue ?? 0
+    const currencies = Object.entries(perCurrency)
+      .map(([currency, value]) => ({
+        currency,
+        invoiceCount: value.invoiceCount,
+        total: value.billed.toFixed(2),
+        paid: value.paid.toFixed(2),
+        unpaid: value.unpaid.toFixed(2),
+        overdue: value.overdue.toFixed(2),
+      }))
+      .sort((a, b) => Number(b.total) - Number(a.total))
 
     return {
       success: true,
       invoiceCount,
       counts,
-      currency,
-      total: (paid + unpaid + overdue).toFixed(2),
-      paid: paid.toFixed(2),
-      unpaid: unpaid.toFixed(2),
-      overdue: overdue.toFixed(2),
+      currencies,
+      recentInvoices: recent.map((invoice) => ({
+        ...invoice,
+        id: idParser.encode(invoice.id),
+        total: invoice.total.toFixed(2),
+        createdAt: invoice.createdAt.toISOString(),
+      })),
     }
   } catch (error) {
     return { success: false, message: 'Failed to load invoice stats' }
@@ -65,9 +96,21 @@ export async function getInvoiceStatsAction(): Promise<GetInvoiceStatsResponse> 
 export type GetInvoiceStatsResponse = ApiResponse<{
   invoiceCount: number
   counts: StatusCounts
-  currency: string
-  total: string
-  paid: string
-  unpaid: string
-  overdue: string
+  currencies: {
+    currency: string
+    invoiceCount: number
+    total: string
+    paid: string
+    unpaid: string
+    overdue: string
+  }[]
+  recentInvoices: {
+    id: string
+    invoiceNumber: string
+    clientName: string
+    status: 'DRAFT' | 'UNPAID' | 'PAID' | 'OVERDUE'
+    total: string
+    currency: string
+    createdAt: string
+  }[]
 }>

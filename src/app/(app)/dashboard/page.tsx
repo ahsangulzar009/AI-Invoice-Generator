@@ -1,33 +1,12 @@
 
-import { cookies } from "next/headers";
-
 import ErrorFallback from "@/components/ErrorFallback";
 import { invoiceApi } from "@/lib/invoiceApiCall";
 import Dashboard from "./_components/Dashboard";
 
 const DashboardPage = async () => {
-  const accessToken = (await cookies()).get("accessToken")?.value;
+  const { data } = await invoiceApi.getInvoiceStats();
 
-  if (!accessToken) {
-    return (
-      <ErrorFallback
-        title="Authentication required"
-        description="Please login to continue."
-        actionLabel="Login"
-        actionHref="/login"
-      />
-    );
-  }
-
-  const [statsRes, listRes] = await Promise.all([
-    invoiceApi.getInvoiceStats(),
-    invoiceApi.getInvoices({ accessToken, params: { limit: 5 } }),
-  ]);
-
-  const stats = statsRes.data;
-  const list = listRes.data;
-
-  if (!stats || !stats.success || !list || !list.success) {
+  if (!data) {
     return (
       <ErrorFallback
         title="Failed to load dashboard"
@@ -38,7 +17,24 @@ const DashboardPage = async () => {
     );
   }
 
-  return <Dashboard stats={stats} invoices={list.invoices} />;
+  if (!data.success) {
+    const isAuthError = data.message === "Authentication required";
+
+    return (
+      <ErrorFallback
+        title={isAuthError ? "Authentication required" : "Dashboard unavailable"}
+        description={
+          isAuthError
+            ? "Please login to continue."
+            : "Your dashboard is currently unavailable."
+        }
+        actionLabel={isAuthError ? "Login" : "Go to Home Page"}
+        actionHref={isAuthError ? "/login" : "/"}
+      />
+    );
+  }
+
+  return <Dashboard stats={data} />;
 };
 
 export default DashboardPage;

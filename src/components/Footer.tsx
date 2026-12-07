@@ -3,6 +3,7 @@ import { Mail, Phone } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
+import Image from 'next/image';
 
 type IconProps = { className?: string }
 
@@ -26,11 +27,15 @@ const Footer = () => {
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           {/* Logo + name */}
           <Link href="/" className="inline-flex items-center gap-2 self-center md:self-auto">
-            <img src="/logo.png" alt="InvoiceFlow logo" className="size-10 object-contain" />
-            <span className="text-lg font-semibold tracking-tight">InvoiceFlow</span>
+            <Image
+              src="/logo.png"
+              alt="logo"
+              className="object-contain"
+              width={130}
+              height={130}
+            />
           </Link>
 
-          {/* Mobile: icons left + legal right in one row. Desktop: wrapper collapses (contents) */}
           <div className="flex w-full items-center justify-between md:contents">
             {/* Social icons */}
             <div className="flex items-center gap-2">
@@ -78,11 +83,13 @@ const Footer = () => {
         </p>
 
         <div className="mt-2 flex items-center justify-center gap-1.5 text-xs text-gray-500">
-          <img
-            src="/logo.png"
+          <Image
+            src="/favicon.png"
             alt=""
             aria-hidden="true"
-            className="size-4 object-contain"
+            className="object-contain"
+            width={40}
+            height={40}
           />
           <span>
             Powered by{" "}

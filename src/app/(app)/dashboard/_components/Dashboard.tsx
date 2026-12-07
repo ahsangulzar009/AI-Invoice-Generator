@@ -8,19 +8,8 @@ import type { GetInvoiceStatsResponse } from "@/lib/invoice/actions/invoice/getI
 
 type Stats = Extract<GetInvoiceStatsResponse, { success: true }>;
 
-export type RecentInvoice = {
-  id: string;
-  invoiceNumber: string;
-  clientName: string;
-  status: "DRAFT" | "UNPAID" | "PAID" | "OVERDUE";
-  total: string;
-  currency: string;
-  createdAt: string;
-};
-
 type Props = {
   stats: Stats;
-  invoices: RecentInvoice[];
 };
 
 const statusVariant = {
@@ -50,39 +39,68 @@ const formatDate = (date: string) =>
     year: "numeric",
   });
 
-const Dashboard = ({ stats, invoices }: Props) => {
-  const { counts, currency, invoiceCount } = stats;
-  const paid = Number(stats.paid);
-  const unpaid = Number(stats.unpaid);
-  const overdue = Number(stats.overdue);
-  const total = Number(stats.total);
+const Dashboard = ({ stats }: Props) => {
+  const { counts, invoiceCount, currencies, recentInvoices: invoices } = stats;
 
-  const collectionRate = total > 0 ? Math.round((paid / total) * 100) : 0;
+  // sabse zyada amount wali currency (API already sorted)
+  const primary = currencies[0];
+  const others = currencies.slice(1);
+
+  const billed = currencies.reduce((sum, item) => sum + Number(item.total), 0);
+  const collected = currencies.reduce((sum, item) => sum + Number(item.paid), 0);
+  const collectionRate = billed > 0 ? Math.round((collected / billed) * 100) : 0;
+
+  const amount = (value?: string, currency?: string) =>
+    value && currency ? formatMoney(value, currency) : "—";
 
   const cards = [
     {
       label: "Total invoices",
       value: invoiceCount,
-      hint: formatMoney(total, currency) + " billed",
       icon: FileText,
+      iconClass: "bg-muted text-foreground/70",
+      hint: undefined,
+      lines: currencies.map((item) => ({
+        key: item.currency,
+        text: formatMoney(item.total, item.currency),
+        badge: item.currency === primary?.currency ? "Most used" : undefined,
+      })),
     },
     {
       label: "Collected",
-      value: formatMoney(paid, currency),
-      hint: `${collectionRate}% of billed amount`,
+      value: amount(primary?.paid, primary?.currency),
       icon: TrendingUp,
+      iconClass: "bg-primary/10 text-primary",
+      hint: `${collectionRate}% of billed amount`,
+      lines: others.map((item) => ({
+        key: item.currency,
+        text: formatMoney(item.paid, item.currency),
+        badge: undefined,
+      })),
     },
     {
       label: "Unpaid",
-      value: formatMoney(unpaid, currency),
-      hint: `${counts.UNPAID} invoice${counts.UNPAID === 1 ? "" : "s"}`,
+      value: amount(primary?.unpaid, primary?.currency),
       icon: Clock,
+      iconClass: "bg-amber-500/10 text-amber-600",
+      hint: `${counts.UNPAID} invoice${counts.UNPAID === 1 ? "" : "s"}`,
+      lines: others.map((item) => ({
+        key: item.currency,
+        text: formatMoney(item.unpaid, item.currency),
+        badge: undefined,
+      })),
     },
     {
       label: "Overdue",
-      value: formatMoney(overdue, currency),
-      hint: `${counts.OVERDUE} invoice${counts.OVERDUE === 1 ? "" : "s"}`,
+      value: amount(primary?.overdue, primary?.currency),
       icon: AlertTriangle,
+      iconClass: "bg-red-500/10 text-red-600",
+      hint: `${counts.OVERDUE} invoice${counts.OVERDUE === 1 ? "" : "s"}`,
+      lines: others.map((item) => ({
+        key: item.currency,
+        text: formatMoney(item.overdue, item.currency),
+        badge: undefined,
+      })),
     },
   ];
 
@@ -120,9 +138,28 @@ const Dashboard = ({ stats, invoices }: Props) => {
               <div className="min-w-0">
                 <p className="text-sm text-muted-foreground">{card.label}</p>
                 <p className="mt-1 truncate text-2xl font-bold tabular-nums">{card.value}</p>
-                <p className="mt-1 truncate text-xs text-muted-foreground">{card.hint}</p>
+
+                {card.hint && (
+                  <p className="mt-1 truncate text-xs text-muted-foreground">{card.hint}</p>
+                )}
+
+                {card.lines.map((line) => (
+                  <p
+                    key={line.key}
+                    className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground"
+                  >
+                    <span className="tabular-nums">{line.text}</span>
+                    {line.badge && (
+                      <Badge variant="secondary" className="h-4 shrink-0 px-1.5 text-[10px]">
+                        {line.badge}
+                      </Badge>
+                    )}
+                  </p>
+                ))}
               </div>
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <span
+                className={`flex size-10 shrink-0 items-center justify-center rounded-lg ${card.iconClass}`}
+              >
                 <card.icon className="size-5" />
               </span>
             </CardContent>
