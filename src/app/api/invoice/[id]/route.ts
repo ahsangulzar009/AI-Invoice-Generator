@@ -9,8 +9,10 @@ export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const t0 = Date.now();
   try {
     const currentUserId = (await getServerToken())?.userId
+    console.log("1. Auth:", Date.now() - t0, "ms");
     if (!currentUserId) {
       return NextResponse.json<GetInvoiceByIdResponse>(
         { success: false, message: 'Unauthorized' },
@@ -29,8 +31,40 @@ export async function GET(
 
     const invoice = await prisma.invoice.findFirst({
       where: { id: invoiceId, userId: currentUserId, isDeleted: false },
-      include: { items: { orderBy: { id: 'asc' } } },
-    })
+      select: {
+        id: true,
+        invoiceNumber: true,
+        issueDate: true,
+        dueDate: true,
+        fromBusinessName: true,
+        fromEmail: true,
+        fromAddress: true,
+        fromPhone: true,
+        fromTaxId: true,
+        clientName: true,
+        clientEmail: true,
+        clientAddress: true,
+        clientPhone: true,
+        currency: true,
+        status: true,
+        logoUrl: true,
+        stampUrl: true,
+        signatureUrl: true,
+        signatureName: true,
+        signatureTitle: true,
+        taxPercent: true,
+        subtotal: true,
+        tax: true,
+        total: true,
+        createdAt: true,
+        updatedAt: true,
+        items: {
+          select: { id: true, description: true, qty: true, unitPrice: true },
+          orderBy: { id: 'asc' },
+        },
+      },
+    });
+    console.log("2. DB:", Date.now() - t0, "ms");
     if (!invoice) {
       return NextResponse.json<GetInvoiceByIdResponse>(
         { success: false, message: 'Invoice not found' },

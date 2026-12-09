@@ -11,8 +11,9 @@ const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 function createClient() {
   const adapter = new PrismaNeon({
     connectionString: process.env.DATABASE_URL!,
-    max: 10,                       
-    connectionTimeoutMillis: 15_000,
+    max: 20,                       
+    connectionTimeoutMillis: 30_000,
+    idleTimeoutMillis: 30_000,
   });
 
   return new PrismaClient({

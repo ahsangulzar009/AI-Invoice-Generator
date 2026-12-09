@@ -84,7 +84,7 @@ model Invoice{
   items         InvoiceItem[]
 
   @@unique([userId, invoiceNumber])
-  @@index([userId])
+  @@index([userId, isDeleted, createdAt(sort: Desc)])
 
 }
 

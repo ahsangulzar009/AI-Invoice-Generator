@@ -4,8 +4,6 @@ import { idParser } from "@/lib/idParser";
 import { prisma } from "@/lib/prisma";
 import { NextRequest, NextResponse } from "next/server";
 
-
-
 export async function GET(req: NextRequest) {
   try {
     const currentUserId = (await getServerToken())?.userId
@@ -50,27 +48,28 @@ export async function GET(req: NextRequest) {
       })
     }
 
-    const [total, invoices] = await Promise.all([
-      prisma.invoice.count({ where }),
-      prisma.invoice.findMany({
-        where,
-        orderBy: { createdAt: 'desc' },
-        skip: (page - 1) * limit,
-        take: limit,
-        select: {
-          id: true,
-          invoiceNumber: true,
-          issueDate: true,
-          dueDate: true,
-          clientName: true,
-          clientEmail: true,
-          currency: true,
-          status: true,
-          total: true,
-          createdAt: true,
-        }
-      })
-    ])
+    const invoices = await prisma.invoice.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      skip: (page - 1) * limit,
+      take: limit,
+      select: {
+        id: true,
+        invoiceNumber: true,
+        issueDate: true,
+        dueDate: true,
+        clientName: true,
+        clientEmail: true,
+        currency: true,
+        status: true,
+        total: true,
+        createdAt: true,
+      }
+    });
+
+    const total = page === 1
+      ? await prisma.invoice.count({ where })
+      : 0;
 
     return NextResponse.json<GetInvoicesResponse>({
       success: true,
